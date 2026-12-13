@@ -51,6 +51,7 @@ import { FRIEND_ACTIONS, handleFriendAction } from '../../lib/friends';
 import { generateExamSession } from '../../lib/examUtils';
 import { listPresence, recordPresence } from '../../lib/presence';
 import { adminUserOverview } from '../../lib/adminUserOverview';
+import { cleanTargetExamIds } from '../../lib/targetExams';
 import { deleteStaffMessage, supportInbox, supportStudentContext, updateSupportThread } from '../../lib/supportDesk';
 import { notifyStaff, studentLabel, shorten } from '../../lib/adminPush';
 import { hitLimit, clearLimit, countHits } from '../../lib/dbRateLimit';
@@ -97,6 +98,7 @@ const ACTION_ACCESS: Record<string, ActionAccess> = {
   'ping': { level: 'public', optionalIdentity: true },
   'admin-presence': { level: 'staff', roles: [] }, // who is online now and what they are doing
   'admin-user-overview': { level: 'staff', roles: [] }, // one student: everything about the account
+  'admin-target-exams': { level: 'staff', roles: [] }, // how many students picked each exam
   'submit-suggestion': { level: 'public', optionalIdentity: true },
   'report-question': { level: 'public', optionalIdentity: true },
 
@@ -107,6 +109,8 @@ const ACTION_ACCESS: Record<string, ActionAccess> = {
   'update-tracked-jobs': { level: 'user' },
   'claim-pass-pro': { level: 'user' },
   'complete-tour': { level: 'user' },
+  'set-target-exams': { level: 'user' }, // "My exams" picked in the pop-up after the first login
+  'get-attempted-tests': { level: 'user' }, // every finished / in-progress test id (My exams progress)
   'toggle-bookmark': { level: 'user' },
   'add-attempt': { level: 'user' },
   'offline-download': { level: 'user' },
@@ -641,6 +645,12 @@ export async function POST(request: Request) {
       }
       case 'complete-tour':
         return await handleCompleteTour(data, requesterUserId);
+      case 'set-target-exams':
+        return await handleSetTargetExams(data, requesterUserId);
+      case 'get-attempted-tests':
+        return await handleGetAttemptedTests(requesterUserId);
+      case 'admin-target-exams':
+        return await handleAdminTargetExams();
       case 'get-session-responses':
         return await handleGetSessionResponses(data);
       case 'admin-user-overview': {
@@ -1625,6 +1635,7 @@ async function handleSignup(data: any, request?: Request) {
       plannerTourCompletedAt: null,
       friendsTourCompletedAt: null,
       appTours: [],
+      targetExams: null, // new account: the "which exams?" pop-up opens
       testSessions: [],
       bookmarkedQuestions: [],
     },
@@ -1993,6 +2004,7 @@ async function handleGoogleAuth(data: any, request?: Request) {
       plannerTourCompletedAt: null,
       friendsTourCompletedAt: null,
       appTours: [],
+      targetExams: null, // new account: the "which exams?" pop-up opens
       profilePhoto: newUser.profilePhoto,
       testSessions: [],
       bookmarkedQuestions: [],
@@ -5491,9 +5503,84 @@ async function readTableTours(userId: string): Promise<Pick<TourFlags, 'plannerT
   }
 }
 
-async function readTourFlags(userId: string): Promise<TourFlags> {
+// ---------------------------------------------------------------------------
+// "My exams" (app/lib/targetExams.ts): the exams a student prepares for, one row per student.
+// No row = never asked (the pop-up opens), exams [] = skipped. Read with the tour flags, so
+// login, Google sign-in and get-user-details all carry it.
+// ---------------------------------------------------------------------------
+let targetExamsReady: Promise<void> | null = null;
+function ensureTargetExamsTable(): Promise<void> {
+  if (!targetExamsReady) {
+    targetExamsReady = (async () => {
+      await prisma.$executeRawUnsafe(`CREATE TABLE IF NOT EXISTS user_target_exams (
+        "userId" TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        exams JSONB NOT NULL DEFAULT '[]'::jsonb,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT NOW(),
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT NOW()
+      )`);
+      await prisma.$executeRawUnsafe(`ALTER TABLE user_target_exams ENABLE ROW LEVEL SECURITY`);
+    })().catch(err => { targetExamsReady = null; throw err; });
+  }
+  return targetExamsReady;
+}
+
+/** null = never asked; undefined = unknown (table unreadable): the pop-up then stays shut */
+async function readTargetExams(userId: string): Promise<{ targetExams?: string[] | null }> {
+  try {
+    await ensureTargetExamsTable();
+    const rows = await prisma.$queryRawUnsafe<{ exams: unknown }[]>(`SELECT exams FROM user_target_exams WHERE "userId" = $1`, userId);
+    return { targetExams: rows.length ? cleanTargetExamIds(rows[0].exams) : null };
+  } catch {
+    return {};
+  }
+}
+
+async function handleSetTargetExams(data: any, requesterUserId: string | null) {
+  const userId = data?.userId;
+  if (!userId || userId !== requesterUserId) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
+  }
+  const exams = cleanTargetExamIds(data?.exams);
+  try {
+    await ensureTargetExamsTable();
+    await prisma.$executeRawUnsafe(
+      `INSERT INTO user_target_exams ("userId", exams) VALUES ($1, $2::jsonb)
+       ON CONFLICT ("userId") DO UPDATE SET exams = EXCLUDED.exams, "updatedAt" = NOW()`, userId, JSON.stringify(exams));
+    return NextResponse.json({ success: true, targetExams: exams });
+  } catch (err: any) {
+    return NextResponse.json({ success: false, error: err.message || 'Could not save your exams' }, { status: 500 });
+  }
+}
+
+/** Every test the student finished or left half-way (the account copy holds only the last 30). */
+async function handleGetAttemptedTests(requesterUserId: string | null) {
+  if (!requesterUserId) return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 });
+  const rows = await prisma.$queryRawUnsafe<{ id: string; done: boolean }[]>(
+    `SELECT "mockTestId" AS id, bool_or(status::text IN ('COMPLETED', 'AUTO_SUBMITTED')) AS done
+       FROM user_test_sessions WHERE "userId" = $1 AND "mockTestId" IS NOT NULL GROUP BY "mockTestId"`, requesterUserId);
+  return NextResponse.json({
+    success: true,
+    completed: rows.filter(r => r.done).map(r => r.id),
+    ongoing: rows.filter(r => !r.done).map(r => r.id),
+  });
+}
+
+/** Admin: how many students picked each exam, and how many skipped the question. */
+async function handleAdminTargetExams() {
+  await ensureTargetExamsTable();
+  const [counts, totals] = await Promise.all([
+    prisma.$queryRawUnsafe<{ examId: string; students: number }[]>(
+      `SELECT e AS "examId", COUNT(*)::int AS students FROM user_target_exams, jsonb_array_elements_text(exams) AS e GROUP BY e ORDER BY students DESC`),
+    prisma.$queryRawUnsafe<{ answered: number; skipped: number }[]>(
+      `SELECT COUNT(*) FILTER (WHERE jsonb_array_length(exams) > 0)::int AS answered, COUNT(*) FILTER (WHERE jsonb_array_length(exams) = 0)::int AS skipped FROM user_target_exams`),
+  ]);
+  return NextResponse.json({ success: true, exams: counts, answered: totals[0]?.answered || 0, skipped: totals[0]?.skipped || 0 });
+}
+
+async function readTourFlags(userId: string): Promise<TourFlags & { targetExams?: string[] | null }> {
   const iso = (v: any) => (v ? new Date(v).toISOString() : null);
-  const extra = await readTableTours(userId);
+  const [tableTours, target] = await Promise.all([readTableTours(userId), readTargetExams(userId)]);
+  const extra = { ...tableTours, ...target };
   try {
     const rows = await prisma.$queryRaw<any[]>`SELECT "tourCompletedAt", "noticesTourCompletedAt", "testsTourCompletedAt", "typingTourCompletedAt", "lockerTourCompletedAt", "profileTourCompletedAt" FROM "users" WHERE "id" = ${userId}`;
     if (!rows.length) return {};

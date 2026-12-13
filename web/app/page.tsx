@@ -27,6 +27,8 @@ import PopularExamsMarquee from './components/PopularExamsMarquee';
 import { SiteHeader, SiteFooter } from './components/SiteUI';
 import { buildTestSeriesPath } from './lib/testSeriesUrl';
 import WelcomeTour from './components/WelcomeTour';
+import MyExamsSection from './components/MyExamsSection';
+import TargetExamPicker from './components/TargetExamPicker';
 
 const EXAMS_BY_CATEGORY: Record<string, { id: string; name: string }[]> = {
   ssc: [
@@ -212,6 +214,15 @@ export default function HomeLandingPage() {
   const [showCongratsPopup, setShowCongratsPopup] = useState(false);
   const [claiming, setClaiming] = useState(false);
   const [rightView, setRightView] = useState<'home' | 'chat' | 'suggestion' | 'contact' | 'terms' | 'privacy' | 'referrals'>('home');
+  // My exams: the pop-up opens by itself once (targetExams null = never asked), before the Pass Pro offer and the tour
+  const [examPicker, setExamPicker] = useState<null | 'first' | 'edit'>(null);
+  const examPickerDue = !!currentUser && currentUser.targetExams === null;
+  const catalogReady = (examCatalog?.length || 0) > 0;
+  useEffect(() => {
+    if (!examPickerDue || !catalogReady || examPicker) return;
+    const timer = setTimeout(() => setExamPicker('first'), 900);
+    return () => clearTimeout(timer);
+  }, [examPickerDue, catalogReady, examPicker]);
 
 const formatSubCategoryName = (name: string) => {
   let cleanName = name
@@ -485,13 +496,16 @@ const formatSubCategoryName = (name: string) => {
       return;
     }
 
+    // The "which exams?" pop-up comes first; this offer follows once it is answered
+    if (examPickerDue) return;
+
     // Show popup every time on load/refresh if user hasn't claimed 1-Year Pass Pro yet
     const timer = setTimeout(() => {
       setShowCongratsPopup(true);
     }, 1500); // 1.5s delay for smooth page rendering
 
     return () => clearTimeout(timer);
-  }, [currentUser?.id, currentUser?.subscriptionTier]);
+  }, [currentUser?.id, currentUser?.subscriptionTier, examPickerDue]);
 
   const { isMobile, isMounted } = useIsMobile();
 
@@ -582,6 +596,9 @@ const formatSubCategoryName = (name: string) => {
               <HomeHeroBannerCarousel onOpenPassClaim={() => setShowCongratsPopup(true)} />
             </div>
           )}
+
+          {/* My exams: the student's chosen exams, next test one tap away */}
+          <MyExamsSection compact onEdit={() => setExamPicker('edit')} />
 
           {/* 2. 4 PRIMARY ACTION BUTTONS (Same design as desktop) */}
           <div className="w-full grid grid-cols-2 gap-2.5 my-1">
@@ -933,7 +950,8 @@ const formatSubCategoryName = (name: string) => {
         )}
       </div>
       {/* Floating Support Team Overlay Widget on Mobile Home Screen */}
-      <WelcomeTour blocked={showCongratsPopup} />
+      <WelcomeTour blocked={showCongratsPopup || examPickerDue || !!examPicker} />
+      <TargetExamPicker open={!!examPicker} mode={examPicker || 'first'} onClose={() => setExamPicker(null)} />
       <HomeSupportWidget />
     </>
   );
@@ -996,6 +1014,9 @@ const formatSubCategoryName = (name: string) => {
                   <HomeHeroBannerCarousel onOpenPassClaim={() => setShowCongratsPopup(true)} />
                 </div>
               )}
+
+          {/* My exams: the student's chosen exams, next test one tap away */}
+          <div className="pt-1"><MyExamsSection onEdit={() => setExamPicker('edit')} /></div>
 
           {/* 4 PRIMARY ACTION BUTTONS (Just below Banner Section - Full Text Display) */}
           <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-2.5 lg:gap-3.5 my-1.5">
@@ -1647,7 +1668,8 @@ const formatSubCategoryName = (name: string) => {
       )}
 
       {/* Floating Support Team Overlay Widget on Home Screen (Same small circle expandable variant as Test Series page) */}
-      <WelcomeTour blocked={showCongratsPopup} />
+      <WelcomeTour blocked={showCongratsPopup || examPickerDue || !!examPicker} />
+      <TargetExamPicker open={!!examPicker} mode={examPicker || 'first'} onClose={() => setExamPicker(null)} />
       <HomeSupportWidget variant="expandable" />
     </div>
   );

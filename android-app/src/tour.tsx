@@ -7,6 +7,7 @@ import { useI18n } from './i18n';
 import { useSession } from './session';
 import { useTheme } from './theme';
 import { Button } from './ui';
+import { TargetExamPicker, useTargetExamPickerDue } from './MyExams';
 
 // -----------------------------------------------------------------------------
 // App tour. Welcome slides on the first start (what the app can do), then tips on each main
@@ -51,6 +52,8 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const [active, setActive] = useState<Active | null>(null);
   const targets = useRef(new Map<string, React.RefObject<View | null>>());
   const scrollers = useRef(new Map<AppTour, Scroller>());
+  // "Which exams are you preparing for?" comes right after the welcome slides; screen tips wait for it
+  const examPickerDue = useTargetExamPickerDue();
 
   const isDone = useCallback((tour: AppTour) => {
     if (replaying.has(tour)) return false;
@@ -69,18 +72,19 @@ export function TourProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo<TourValue>(() => ({
     known,
     isDone,
-    busy: !!active || (known && !isDone('app_welcome')),
+    busy: !!active || (known && !isDone('app_welcome')) || examPickerDue,
     activeTour: active?.tour ?? null,
     start: (tour, steps) => setActive(a => a || { tour, steps, index: 0 }),
     register: (id, ref) => { targets.current.set(id, ref); return () => { if (targets.current.get(id) === ref) targets.current.delete(id); }; },
     registerScroller: (tour, s) => { scrollers.current.set(tour, s); return () => { if (scrollers.current.get(tour) === s) scrollers.current.delete(tour); }; },
     replay: () => { setActive(null); setReplaying(new Set(ALL)); },
-  }), [known, isDone, active]);
+  }), [known, isDone, active, examPickerDue]);
 
   return (
     <Ctx.Provider value={value}>
       {children}
       {known && !isDone('app_welcome') ? <WelcomeSlides onDone={() => complete('app_welcome')} /> : null}
+      {known && isDone('app_welcome') && examPickerDue && !active ? <TargetExamPicker mode="first" onClose={() => {}} /> : null}
       {active ? (
         <Spotlight
           key={active.tour}

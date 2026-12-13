@@ -209,6 +209,8 @@ export interface MockUser {
   friendsTourCompletedAt?: string | null;
   /** Android app tours finished (welcome slides, screen tips); undefined = unknown */
   appTours?: string[];
+  /** "My exams" (lib/targetExams.ts): null = never asked (the pop-up opens), [] = skipped; undefined = unknown */
+  targetExams?: string[] | null;
   /** Admin user list only: when the account was made, and tests finished */
   createdAtIso?: string | null;
   testsTaken?: number;

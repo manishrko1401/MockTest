@@ -10,6 +10,7 @@ import { useNav, useTabSection } from '../nav';
 import { useUser } from '../session';
 import { useTheme } from '../theme';
 import { TourTarget, useScreenTour, useTourScroll } from '../tour';
+import { MyExamsSection } from '../MyExams';
 import { Button, Card, Chip, Empty, ErrorBox, Header, IconTile, Loading, Pill, SearchBar, SectionTitle, Sheet, Tabs, round2 } from '../ui';
 import type { MockTestItem, MockUser, TestCategory } from '../shared/webTypes';
 import { isCbatTest } from '../shared/examScoring';
@@ -95,6 +96,7 @@ function MockCatalog() {
     <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
       <TourTarget id="tests.search"><SearchBar value={search} onChangeText={setSearch} placeholder={hi ? 'परीक्षा या टेस्ट खोजें' : 'Search exams or tests'} /></TourTarget>
       {error === 'offline' && !catalog.length ? <ErrorBox style={{ marginHorizontal: 0 }} message={hi ? 'इंटरनेट नहीं है।' : 'No internet connection.'} onRetry={refresh} /> : null}
+      {q.length < 2 ? <MyExamsSection /> : null}
       {q.length < 2 ? (
         <Text style={{ color: t.textSoft, fontSize: 13, fontWeight: '700', marginTop: 16, marginBottom: 4 }}>
           {hi ? `${catalog.length} श्रेणियां · ${all.length} टेस्ट` : `${catalog.length} categories · ${all.length} tests`}

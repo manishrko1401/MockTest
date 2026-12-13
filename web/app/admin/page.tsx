@@ -28,6 +28,7 @@ import NoticeInnerDetailsManager from './components/NoticeInnerDetailsManager';
 import { InquiryManager } from './components/InquiryManager';
 import { IntegrityManager } from './components/IntegrityManager';
 import { PlatformManager } from './components/PlatformManager';
+import TargetExamsInsight from './components/TargetExamsInsight';
 import { platformLabel } from '../lib/platformLabels';
 import { isValidAnswerKey } from '../lib/examScoring';
 import { ContactLinksManager } from './components/ContactLinksManager';
@@ -4591,7 +4592,10 @@ export default function AdminAnalytics() {
 
           {/* TAB: EXAM INTEGRITY REVIEW (suspicious attempts) */}
           {activeTab === 'platforms' && hasTabAccess('platforms') && (
-            <PlatformManager showToast={showToast} />
+            <>
+              <PlatformManager showToast={showToast} />
+              <TargetExamsInsight />
+            </>
           )}
 
           {activeTab === 'integrity' && hasTabAccess('integrity') && (

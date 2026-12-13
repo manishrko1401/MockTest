@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { clearLocalProgress } from './lib/examProgress';
+import { cleanTargetExamIds } from './lib/targetExams';
 import { isDesktopApp } from './lib/desktopApp';
 import { bookmarkChanged, bookmarkNotSaved, ACCOUNT_BOOKMARKS } from './lib/offlineBookmarks';
 
@@ -115,6 +116,8 @@ export interface MockUser {
   friendsTourCompletedAt?: string | null;
   /** Android app tours finished (welcome slides, screen tips); undefined = unknown */
   appTours?: string[];
+  /** "My exams" (lib/targetExams.ts): null = never asked (the pop-up opens), [] = skipped; undefined = unknown */
+  targetExams?: string[] | null;
   /** Admin user list only: when the account was made, and tests finished */
   createdAtIso?: string | null;
   testsTaken?: number;
@@ -206,6 +209,8 @@ interface AuthContextType {
   updatePassword: (oldPass: string, newPass: string) => Promise<{ success: boolean; error?: string }>;
   updateTrackedJobs: (trackedJobs: TrackedJob[]) => void;
   completeTour: (tour?: 'welcome' | 'notices' | 'tests' | 'typing' | 'locker' | 'profile' | 'planner' | 'friends') => void;
+  /** Saves the exams the student prepares for ([] = skipped the question) */
+  saveTargetExams: (examIds: string[]) => Promise<{ success: boolean; error?: string }>;
   reportedQuestionsList: ReportedQuestion[];
   reportQuestion: (
     questionId: string,
@@ -2041,6 +2046,31 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; initialUserProf
     }).catch(err => console.error('Save tour status error:', err));
   };
 
+  const saveTargetExams = async (examIds: string[]): Promise<{ success: boolean; error?: string }> => {
+    if (!currentUser) return { success: false, error: 'Please log in first' };
+    const exams = cleanTargetExamIds(examIds);
+    const previous = currentUser.targetExams;
+    const updatedUser = { ...currentUser, targetExams: exams };
+    setCurrentUser(updatedUser);
+    syncUserCookieAndCache(updatedUser);
+    try {
+      const res = await fetch('/api/db', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'set-target-exams', data: { userId: currentUser.id, exams } })
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.error || 'Could not save your exams');
+      return { success: true };
+    } catch (err: any) {
+      // A skipped pop-up stays skipped on this device; a real choice is put back so it can be retried
+      if (exams.length) {
+        setCurrentUser(prev => (prev ? { ...prev, targetExams: previous } : prev));
+      }
+      return { success: false, error: err?.message || 'Could not save your exams' };
+    }
+  };
+
   const updateTrackedJobs = (trackedJobs: TrackedJob[]) => {
     if (!currentUser) return;
 
@@ -2619,6 +2649,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode; initialUserProf
         updatePassword,
         updateTrackedJobs,
         completeTour,
+        saveTargetExams,
         addAttempt,
         waitForAttemptSave,
         toggleBookmark,

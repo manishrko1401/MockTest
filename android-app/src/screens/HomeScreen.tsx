@@ -14,6 +14,7 @@ import { lift, useTheme } from '../theme';
 import { TourTarget, useScreenTour, useTourScroll } from '../tour';
 import { Badge, Banner, Card, IconTile, LinkText, Pill, ProgressBar, Ring, SectionTitle, StatusBarCover, round2 } from '../ui';
 import { useFriendsBadge } from '../friendsApi';
+import { MyExamsSection } from '../MyExams';
 import { isDone, checkinKey, localDay, tasksForDay, PlannerData } from '../shared/plannerShared';
 
 function greeting(hi: boolean) {
@@ -152,6 +153,9 @@ export default function HomeScreen() {
               onPress={() => nav.push({ name: 'offline' })} right={<ChevronRight size={18} color={t.warning} />} />
           </View>
         ) : null}
+
+        {/* My exams: chosen after the first login, next test one tap away */}
+        <MyExamsSection />
 
         {/* Continue */}
         {ongoing.map(s => (

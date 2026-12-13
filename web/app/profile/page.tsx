@@ -52,11 +52,15 @@ import { useIsMobile } from '../useIsMobile';
 import { SiteHeader, SiteFooter, SectionCard, Field, PasswordInput, StatusBadge, BackButton, btnPrimary, btnSecondary, inputCls } from '../components/SiteUI';
 import ProfileTour, { requestProfileTourStart } from '../components/ProfileTour';
 import { NotificationSettings } from '../components/NotificationSettings';
+import TargetExamPicker from '../components/TargetExamPicker';
+import { findTargetExam } from '../lib/targetExams';
+import { buildTestSeriesPath } from '../lib/testSeriesUrl';
 
 type ProfileTab = 'overview' | 'details' | 'security' | 'tracked-jobs' | 'subscription' | 'referrals' | 'preferences';
 
 function ProfileContent() {
-  const { currentUser, updateProfile, updatePassword, updateTrackedJobs, logout, theme, toggleTheme, language, setLanguage, claimPassPro } = useAuth();
+  const { currentUser, updateProfile, updatePassword, updateTrackedJobs, logout, theme, toggleTheme, language, setLanguage, claimPassPro, examCatalog } = useAuth();
+  const [examPickerOpen, setExamPickerOpen] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
   const t = TRANSLATIONS[language];
@@ -462,6 +466,32 @@ function ProfileContent() {
                   </div>
                 </dl>
               </SectionCard>
+
+              <SectionCard
+                title={hi ? 'मेरी परीक्षाएं' : 'My exams'}
+                description={hi ? 'जिनकी आप तैयारी कर रहे हैं: होम पेज पर सबसे ऊपर दिखती हैं' : 'The exams you are preparing for: shown at the top of your home page'}
+                action={
+                  <button type="button" onClick={() => setExamPickerOpen(true)} className="text-sm font-medium text-[#1e4e79] dark:text-blue-400 hover:underline cursor-pointer shrink-0">
+                    {(currentUser.targetExams || []).length ? (hi ? 'बदलें' : 'Change') : (hi ? 'चुनें' : 'Choose')}
+                  </button>
+                }
+              >
+                {(() => {
+                  const mine = (currentUser.targetExams || []).map(id => findTargetExam(examCatalog, id)).filter(Boolean) as { category: any; exam: any }[];
+                  return mine.length ? (
+                    <div className="flex flex-wrap gap-2">
+                      {mine.map(({ category, exam }) => (
+                        <Link key={exam.id} href={buildTestSeriesPath(category.id, exam.id)} className="inline-flex items-center rounded-full border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-[13px] font-medium text-slate-700 dark:text-slate-200 hover:border-[#1e4e79] hover:text-[#1e4e79] dark:hover:border-blue-400 dark:hover:text-blue-300">
+                          {hi && exam.nameHi ? exam.nameHi : exam.name}
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-sm text-slate-600 dark:text-slate-400">{hi ? 'अभी कोई परीक्षा नहीं चुनी। चुनें, ताकि आपके टेस्ट होम पेज पर सबसे ऊपर मिलें।' : 'No exams chosen yet. Choose them to find your tests at the top of the home page.'}</p>
+                  );
+                })()}
+              </SectionCard>
+              <TargetExamPicker open={examPickerOpen} mode="edit" onClose={() => setExamPickerOpen(false)} />
 
               <SectionCard
                 title={hi ? 'हाल ही में ट्रैक की गई परीक्षाएं' : 'Recently tracked exams'}

@@ -18,6 +18,8 @@ import { SiteHeader, PageTitle, btnSecondary } from '../../components/SiteUI';
 import MockTestsTour, { requestTestsTourStart } from '../../components/MockTestsTour';
 import OfflineDownloadButton from '../../components/OfflineDownloadButton';
 import BookmarkedQuestions from '../../components/BookmarkedQuestions';
+import MyExamsSection from '../../components/MyExamsSection';
+import TargetExamPicker from '../../components/TargetExamPicker';
 
 import { processQuestionHtml, decodeHtml } from '../../lib/mathUtils';
 import { formatTestMarkingScheme } from '../../lib/markingUtils';
@@ -546,6 +548,8 @@ export default function MockTestsCatalog() {
   const [upgradePopupOpen, setUpgradePopupOpen] = useState(false);
   const [requiredTierInfo, setRequiredTierInfo] = useState<string>('');
   const [showBookmarks, setShowBookmarks] = useState<boolean>(false);
+  const [examPickerOpen, setExamPickerOpen] = useState(false);
+  const examPicker = <TargetExamPicker open={examPickerOpen} mode="edit" onClose={() => setExamPickerOpen(false)} />;
 
   const handleStartExam = (test: MockTestItem) => {
     if (!currentUser) {
@@ -726,7 +730,9 @@ export default function MockTestsCatalog() {
               {/* Case 1: No category selected - Render Top Level Category Cards list */}
               {selectedCategory === null ? (
                 <div className="flex-1 overflow-y-auto space-y-3 mobile-fade-in">
-                  
+                  {/* My exams (chosen after the first login) */}
+                  <MyExamsSection compact onEdit={() => setExamPickerOpen(true)} />
+
                   {/* NEW SECTION: YOUR RECENT TESTS */}
                   {recentTests.length > 0 && (
                     <div className="space-y-2">
@@ -1425,6 +1431,7 @@ export default function MockTestsCatalog() {
         )}
 
         {testsTour}
+        {examPicker}
       </div>
     );
   }
@@ -1581,6 +1588,8 @@ export default function MockTestsCatalog() {
             </div>
           ) : selectedCategory === null ? (
             <>
+              {/* My exams (chosen after the first login) */}
+              <div className="mb-5 empty:hidden"><MyExamsSection onEdit={() => setExamPickerOpen(true)} /></div>
               <div className="mb-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-3">
                 <div>
                   <h2 className="text-lg font-semibold text-slate-900 dark:text-white flex items-center gap-2">
@@ -2434,6 +2443,7 @@ export default function MockTestsCatalog() {
 
       {/* Floating Support Action Menu */}
       {testsTour}
+      {examPicker}
       <HomeSupportWidget variant="expandable" />
     </div>
   );

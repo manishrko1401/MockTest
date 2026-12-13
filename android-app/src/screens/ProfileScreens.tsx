@@ -9,6 +9,7 @@ import { useNav } from '../nav';
 import { useSession, useUser } from '../session';
 import { useTheme, useThemeMode } from '../theme';
 import { TourTarget, useScreenTour, useTour, useTourScroll } from '../tour';
+import { MyExamsRow } from '../MyExams';
 import { Avatar, Button, Card, confirm, Empty, ErrorBox, Field, Header, KeyValue, Loading, Pill, SectionTitle, Tabs } from '../ui';
 
 function MenuRow({ icon, color, label, onPress, right, danger, first }: { icon: any; color?: string; label: string; onPress: () => void; right?: React.ReactNode; danger?: boolean; first?: boolean }) {
@@ -92,6 +93,7 @@ export function ProfileScreen() {
         </TourTarget>
 
         <SectionTitle>{hi ? 'मेरी चीज़ें' : 'My things'}</SectionTitle>
+        <View style={{ marginBottom: 10 }}><MyExamsRow /></View>
         <TourTarget id="me.things">
         <Card style={{ padding: 0, overflow: 'hidden' }}>
           <MenuRow first icon={Bookmark} color={t.violet} label={tr('Bookmarks')} onPress={() => nav.push({ name: 'bookmarks' })} />
