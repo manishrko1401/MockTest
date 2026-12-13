@@ -27,6 +27,7 @@ export interface ExamCategoryItem {
   desc?: string;
   count?: string;
   logoUrl?: string | null;
+  isTarget?: boolean; // holds one of the student's chosen exams (sorted first by the home page)
   subCategories?: SubCategory[];
 }
 
@@ -194,9 +195,15 @@ export default function PopularExamsMarquee({ categories, language = 'en', title
                           <Icon className="h-5 w-5" />
                         </div>
                       )}
-                      <span className={`px-2.5 py-1 rounded-full text-xs sm:text-[11px] font-semibold border ${s.badgeBg} shrink-0`}>
-                        {cat.count || '40+ Tests'}
-                      </span>
+                      {cat.isTarget ? (
+                        <span className="px-2.5 py-1 rounded-full text-xs sm:text-[11px] font-semibold bg-[#1e4e79] text-white dark:bg-blue-600 shrink-0">
+                          {isHindi ? 'मेरी परीक्षा' : 'My exam'}
+                        </span>
+                      ) : (
+                        <span className={`px-2.5 py-1 rounded-full text-xs sm:text-[11px] font-semibold border ${s.badgeBg} shrink-0`}>
+                          {cat.count || '40+ Tests'}
+                        </span>
+                      )}
                     </div>
 
                     <h3 className={`font-semibold text-sm sm:text-[15px] text-slate-900 dark:text-white leading-tight line-clamp-1 mb-1 transition-colors ${s.btnText}`}>

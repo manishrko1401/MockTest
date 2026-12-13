@@ -27,8 +27,8 @@ import PopularExamsMarquee from './components/PopularExamsMarquee';
 import { SiteHeader, SiteFooter } from './components/SiteUI';
 import { buildTestSeriesPath } from './lib/testSeriesUrl';
 import WelcomeTour from './components/WelcomeTour';
-import MyExamsSection from './components/MyExamsSection';
 import TargetExamPicker from './components/TargetExamPicker';
+import { targetsFirst } from './lib/targetExams';
 
 const EXAMS_BY_CATEGORY: Record<string, { id: string; name: string }[]> = {
   ssc: [
@@ -244,11 +244,16 @@ const formatSubCategoryName = (name: string) => {
     return [...(examCatalog || [])].sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
   }, [examCatalog]);
 
+  const targetExamIds = currentUser?.targetExams;
   const displayCategories = React.useMemo(() => {
     // If admin has custom catalog items, use them; otherwise use rich default CATEGORIES
-    const adminCatalog = examCatalog && examCatalog.length > 0 ? examCatalog : CATEGORIES;
+    const adminCatalog: any[] = examCatalog && examCatalog.length > 0 ? examCatalog : CATEGORIES;
     const popularOnly = adminCatalog.filter((c: any) => c.isPopular === true);
-    const targetCatalog = popularOnly.length > 0 ? popularOnly : adminCatalog;
+    const shown = popularOnly.length > 0 ? popularOnly : adminCatalog;
+    // The student's chosen exams ("My exams"): their categories come first, even ones not marked popular
+    const want = new Set(targetExamIds || []);
+    const withTargets = [...adminCatalog.filter((c: any) => !shown.includes(c) && (c.subCategories || []).some((s: any) => want.has(s.id))), ...shown];
+    const targetCatalog = targetsFirst(withTargets, targetExamIds);
 
     return targetCatalog.map((c: any) => ({
       id: c.id,
@@ -257,9 +262,10 @@ const formatSubCategoryName = (name: string) => {
       desc: c.desc || c.description || '',
       count: c.count || c.countText || (c.subCategories?.length ? `${c.subCategories.length}+ Tests` : '40+ Tests'),
       logoUrl: c.logoUrl || null,
+      isTarget: (c.subCategories || []).some((s: any) => want.has(s.id)),
       subCategories: c.subCategories || (EXAMS_BY_CATEGORY[c.id] ? EXAMS_BY_CATEGORY[c.id].map(e => ({ id: e.id, name: formatSubCategoryName(e.name) })) : [])
     }));
-  }, [examCatalog]);
+  }, [examCatalog, targetExamIds]);
 
   const handleClaimPassPro = async () => {
     if (!currentUser) return;
@@ -678,9 +684,6 @@ const formatSubCategoryName = (name: string) => {
           {/* Get the app: Windows & Android in one section */}
           <AppDownloadCard hi={language === 'hi'} />
 
-          {/* My exams: the student's chosen exams, next test one tap away (below the app section) */}
-          <MyExamsSection compact onEdit={() => setExamPicker('edit')} />
-
           {/* POPULAR CATEGORIES */}
           <section className="space-y-6 pt-2 border-t border-slate-200 dark:border-slate-900 relative z-10">
             <div className="text-center max-w-sm mx-auto">
@@ -729,9 +732,15 @@ const formatSubCategoryName = (name: string) => {
                             <IconComponent className="h-4 w-4" />
                           </div>
                         )}
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {cat.count}
-                        </span>
+                        {cat.isTarget ? (
+                          <span className="rounded-full bg-[#1e4e79] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-blue-600">
+                            {language === 'hi' ? 'मेरी परीक्षा' : 'My exam'}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {cat.count}
+                          </span>
+                        )}
                       </div>
                       <h4 className="font-semibold text-xs text-slate-900 dark:text-white mb-1 line-clamp-1">{getLocalizedName(cat, language)}</h4>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight font-semibold line-clamp-2">{cat.desc}</p>
@@ -1099,9 +1108,6 @@ const formatSubCategoryName = (name: string) => {
 
           {/* Get the app: Windows & Android in one section */}
           <AppDownloadCard hi={language === 'hi'} />
-
-          {/* My exams: the student's chosen exams, next test one tap away (below the app section) */}
-          <MyExamsSection onEdit={() => setExamPicker('edit')} />
 
       {/* POPULAR EXAM CATEGORIES MARQUEE SECTION (Full width, 0 padding from left & right edges) */}
       <div className="-mx-3 md:-mx-6 w-[calc(100%+1.5rem)] md:w-[calc(100%+3rem)]">

@@ -103,6 +103,33 @@ export function targetExamGroups(catalog: AnyCategory[] | null | undefined): Tar
     .map(x => x.g);
 }
 
+/**
+ * The catalogue with the student's chosen exams first: categories holding a chosen exam lead
+ * (in the order the exams were chosen) and, inside each, the chosen exams lead. Nothing is
+ * removed and everything else keeps its order. No choice = the list unchanged.
+ */
+export function targetsFirst<C extends { id: string; subCategories?: { id: string }[] }>(cats: C[], targetIds: string[] | null | undefined): C[] {
+  if (!targetIds?.length || !cats?.length) return cats;
+  const rank = new Map(targetIds.map((id, i) => [id, i]));
+  const r = (id: string) => rank.get(id) ?? Infinity;
+  return cats
+    .map((cat, i) => {
+      const subs = cat.subCategories || [];
+      const best = subs.reduce((m, s) => Math.min(m, r(s.id)), Infinity);
+      if (best === Infinity) return { cat, i, best };
+      const sorted = subs.map((s, j) => ({ s, j })).sort((a, b) => Math.min(r(a.s.id), 1e9) - Math.min(r(b.s.id), 1e9) || a.j - b.j).map(x => x.s);
+      return { cat: { ...cat, subCategories: sorted }, i, best };
+    })
+    .sort((a, b) => Math.min(a.best, 1e9) - Math.min(b.best, 1e9) || a.i - b.i)
+    .map(x => x.cat);
+}
+
+/** Ids of the categories that hold at least one chosen exam. */
+export function targetCategoryIds(cats: { id: string; subCategories?: { id: string }[] }[] | null | undefined, targetIds: string[] | null | undefined): Set<string> {
+  const want = new Set(targetIds || []);
+  return new Set((cats || []).filter(c => (c.subCategories || []).some(s => want.has(s.id))).map(c => c.id));
+}
+
 /** Finds an exam (and its category) by id. */
 export function findTargetExam(catalog: AnyCategory[] | null | undefined, examId: string): { category: AnyCategory; exam: AnyExam } | null {
   for (const c of catalog || []) {

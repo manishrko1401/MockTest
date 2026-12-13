@@ -10,7 +10,8 @@ import { useNav, useTabSection } from '../nav';
 import { useUser } from '../session';
 import { useTheme } from '../theme';
 import { TourTarget, useScreenTour, useTourScroll } from '../tour';
-import { MyExamsSection } from '../MyExams';
+import { TargetExamPicker } from '../MyExams';
+import { targetsFirst } from '../shared/targetExams';
 import { Button, Card, Chip, Empty, ErrorBox, Header, IconTile, Loading, Pill, SearchBar, SectionTitle, Sheet, Tabs, round2 } from '../ui';
 import type { MockTestItem, MockUser, TestCategory } from '../shared/webTypes';
 import { isCbatTest } from '../shared/examScoring';
@@ -38,6 +39,28 @@ const examTests = (s: any) => (s.subSubCategories || []).reduce((m: number, ss: 
 const countTests = (c: TestCategory) => (c.subCategories || []).reduce((n, s: any) => n + examTests(s), 0);
 
 const examsText = (n: number, hi: boolean) => hi ? `${n} ${n === 1 ? 'परीक्षा' : 'परीक्षाएं'}` : `${n} ${n === 1 ? 'exam' : 'exams'}`;
+
+/** The student's chosen exams ("My exams"): ids, and the catalogue with those categories / exams first. */
+function useTargets() {
+  const user = useUser();
+  const { catalog } = useData();
+  const ids = user?.targetExams;
+  const set = useMemo(() => new Set(ids || []), [ids]);
+  const ordered = useMemo(() => targetsFirst(catalog, ids), [catalog, ids]);
+  return { ids: ids || [], set, catalog: ordered };
+}
+
+/** Small "My exam" tag on a chosen category / exam. */
+function MyExamTag() {
+  const t = useTheme();
+  const { hi } = useI18n();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: t.primary, borderRadius: 999, paddingHorizontal: 7, paddingVertical: 3 }}>
+      <Target size={11} color={t.primaryText} />
+      <Text style={{ color: t.primaryText, fontSize: 10.5, fontWeight: '800' }}>{hi ? 'मेरी परीक्षा' : 'My exam'}</Text>
+    </View>
+  );
+}
 
 function Logo({ uri, size = 52 }: { uri?: string; size?: number }) {
   const t = useTheme();
@@ -76,7 +99,10 @@ function MockCatalog() {
   const t = useTheme();
   const { hi } = useI18n();
   const nav = useNav();
-  const { catalog, ready, refresh, refreshing, error } = useData();
+  const { ready, refresh, refreshing, error } = useData();
+  const targets = useTargets();
+  const catalog = targets.catalog; // chosen exams' categories first
+  const [editingExams, setEditingExams] = useState(false);
   const [search, setSearch] = useState('');
   const all = useMemo(() => flattenTests(catalog), [catalog]);
   const q = search.trim().toLowerCase();
@@ -96,12 +122,21 @@ function MockCatalog() {
     <View style={{ paddingHorizontal: 16, paddingTop: 12 }}>
       <TourTarget id="tests.search"><SearchBar value={search} onChangeText={setSearch} placeholder={hi ? 'परीक्षा या टेस्ट खोजें' : 'Search exams or tests'} /></TourTarget>
       {error === 'offline' && !catalog.length ? <ErrorBox style={{ marginHorizontal: 0 }} message={hi ? 'इंटरनेट नहीं है।' : 'No internet connection.'} onRetry={refresh} /> : null}
-      {q.length < 2 ? <MyExamsSection /> : null}
       {q.length < 2 ? (
-        <Text style={{ color: t.textSoft, fontSize: 13, fontWeight: '700', marginTop: 16, marginBottom: 4 }}>
-          {hi ? `${catalog.length} श्रेणियां · ${all.length} टेस्ट` : `${catalog.length} categories · ${all.length} tests`}
-        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 16, marginBottom: 4 }}>
+          <Text style={{ color: t.textSoft, fontSize: 13, fontWeight: '700', flexShrink: 1 }}>
+            {hi ? `${catalog.length} श्रेणियां · ${all.length} टेस्ट` : `${catalog.length} categories · ${all.length} tests`}
+          </Text>
+          <Pressable onPress={() => setEditingExams(true)} hitSlop={8}
+            style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1, borderColor: t.border, backgroundColor: t.card, opacity: pressed ? 0.8 : 1 })}>
+            <Target size={14} color={t.primary} />
+            <Text style={{ color: t.primary, fontSize: 12.5, fontWeight: '800' }}>
+              {targets.ids.length ? (hi ? `मेरी परीक्षाएं (${targets.ids.length})` : `My exams (${targets.ids.length})`) : (hi ? 'अपनी परीक्षाएं चुनें' : 'Choose my exams')}
+            </Text>
+          </Pressable>
+        </View>
       ) : null}
+      {editingExams ? <TargetExamPicker mode="edit" onClose={() => setEditingExams(false)} /> : null}
     </View>
   );
 
@@ -136,8 +171,11 @@ function MockCatalog() {
         // Every tile sits in the same outer box (the first one is also the tour's target),
         // so the first tile is exactly as wide as the others
         const tile = (
-          <Card onPress={() => nav.push({ name: 'category', categoryId: c.id })} style={{ flex: 1, padding: 14, minHeight: 150 }}>
-            <Logo uri={c.logoUrl} />
+          <Card onPress={() => nav.push({ name: 'category', categoryId: c.id })} style={{ flex: 1, padding: 14, minHeight: 150, ...(c.subCategories?.some(s => targets.set.has(s.id)) ? { borderColor: t.primary, borderWidth: 1.5 } : null) }}>
+            <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: 6 }}>
+              <Logo uri={c.logoUrl} />
+              {c.subCategories?.some(s => targets.set.has(s.id)) ? <MyExamTag /> : null}
+            </View>
             <Text numberOfLines={2} style={{ color: t.text, fontWeight: '800', fontSize: 14.5, marginTop: 12, lineHeight: 19 }}>{catName(c, hi)}</Text>
             <Text style={{ color: t.textSoft, fontSize: 12, marginTop: 4 }}>
               {examsText(c.subCategories?.length || 0, hi)} · {n} {hi ? 'टेस्ट' : n === 1 ? 'test' : 'tests'}
@@ -157,8 +195,8 @@ export function CategoryScreen({ categoryId }: { categoryId: string }) {
   const t = useTheme();
   const { hi } = useI18n();
   const nav = useNav();
-  const { catalog } = useData();
-  const cat = catalog.find(c => c.id === categoryId);
+  const targets = useTargets();
+  const cat = targets.catalog.find(c => c.id === categoryId); // chosen exams first inside
   if (!cat) return <View style={{ flex: 1, backgroundColor: t.bg }}><Header title="" onBack={nav.pop} /><Loading /></View>;
   return (
     <View style={{ flex: 1, backgroundColor: t.bg }}>
@@ -172,9 +210,10 @@ export function CategoryScreen({ categoryId }: { categoryId: string }) {
           const n = examTests(s);
           const seriesCount = (s.subSubCategories || []).filter((ss: any) => ss.tests?.length).length;
           return (
-            <Card onPress={() => nav.push({ name: 'exam', categoryId, examId: s.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+            <Card onPress={() => nav.push({ name: 'exam', categoryId, examId: s.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 14, ...(targets.set.has(s.id) ? { borderColor: t.primary, borderWidth: 1.5 } : null) }}>
               <Logo uri={cat.logoUrl} size={46} />
               <View style={{ flex: 1 }}>
+                {targets.set.has(s.id) ? <View style={{ alignSelf: 'flex-start', marginBottom: 4 }}><MyExamTag /></View> : null}
                 <Text style={{ color: t.text, fontWeight: '800', fontSize: 15.5 }}>{catName(s, hi)}</Text>
                 <Text style={{ color: t.textSoft, fontSize: 12.5, marginTop: 3 }}>{hi ? `${n} मॉक टेस्ट` : `${n} mock tests`}{seriesCount ? ` · ${seriesCount} ${hi ? 'सीरीज़' : 'series'}` : ''}</Text>
               </View>

@@ -9,7 +9,7 @@ import { useAuth, TestCategory, TestSubCategory, MockTestItem } from '../../Auth
 import { useRouter, usePathname } from 'next/navigation';
 import { TEST_SERIES_BASE, buildTestSeriesPath, resolveTestSeriesPath, testSeriesSegments } from '../../lib/testSeriesUrl';
 import Link from 'next/link';
-import { BookOpen, ShieldAlert, Award, ArrowLeft, Search, GraduationCap, ChevronRight, Check, Sun, Moon, Bookmark, Trash2, ChevronUp, ChevronDown, Menu, TrendingUp, Coins, MapPin, Sparkles, Trophy, Star, Clock, UploadCloud, FolderOpen, Zap, History, Layers, LayoutGrid, HelpCircle } from 'lucide-react';
+import { BookOpen, ShieldAlert, Award, ArrowLeft, Search, GraduationCap, ChevronRight, Check, Sun, Moon, Bookmark, Trash2, ChevronUp, ChevronDown, Menu, TrendingUp, Coins, MapPin, Sparkles, Trophy, Star, Clock, UploadCloud, FolderOpen, Zap, History, Layers, LayoutGrid, HelpCircle, Target } from 'lucide-react';
 import { generateExamSession, EXPLANATIONS, getLocalizedName } from '../../lib/examUtils';
 import { TRANSLATIONS } from '../../translations';
 import { useIsMobile } from '../../useIsMobile';
@@ -18,8 +18,8 @@ import { SiteHeader, PageTitle, btnSecondary } from '../../components/SiteUI';
 import MockTestsTour, { requestTestsTourStart } from '../../components/MockTestsTour';
 import OfflineDownloadButton from '../../components/OfflineDownloadButton';
 import BookmarkedQuestions from '../../components/BookmarkedQuestions';
-import MyExamsSection from '../../components/MyExamsSection';
 import TargetExamPicker from '../../components/TargetExamPicker';
+import { targetCategoryIds, targetsFirst } from '../../lib/targetExams';
 
 import { processQuestionHtml, decodeHtml } from '../../lib/mathUtils';
 import { formatTestMarkingScheme } from '../../lib/markingUtils';
@@ -203,9 +203,14 @@ export default function MockTestsCatalog() {
   }, []);
 
   // Filter out Practice Series categories so they ONLY appear on the Practice Series page
+  // The student's chosen exams ("My exams") lead: their categories first, and inside, those exams first
+  const targetExamIds = currentUser?.targetExams;
+  const targetExamSet = React.useMemo(() => new Set(targetExamIds || []), [targetExamIds]);
   const testSeriesCatalog = React.useMemo(() => {
-    return (examCatalog || []).filter(cat => cat.id !== 'practice_series' && !cat.id.startsWith('ps_')).sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
-  }, [examCatalog]);
+    const ordered = (examCatalog || []).filter(cat => cat.id !== 'practice_series' && !cat.id.startsWith('ps_')).sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+    return targetsFirst(ordered, targetExamIds);
+  }, [examCatalog, targetExamIds]);
+  const targetCatSet = React.useMemo(() => targetCategoryIds(testSeriesCatalog, targetExamIds), [testSeriesCatalog, targetExamIds]);
 
   // Tour: one real path through the catalog (category → exam → series that has tests)
   const tourTarget = React.useMemo(() => {
@@ -399,13 +404,15 @@ export default function MockTestsCatalog() {
 
   const getFilteredSubCategories = React.useMemo(() => {
     if (!currentCategoryObj) return [];
-    const sortedSubs = [...(currentCategoryObj.subCategories || [])].sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
+    const sortedSubs = [...(currentCategoryObj.subCategories || [])]
+      .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
+      .sort((a: any, b: any) => Number(targetExamSet.has(b.id)) - Number(targetExamSet.has(a.id))); // chosen exams first (stable)
     const query = examSearchQuery.toLowerCase().trim();
     if (!query) return sortedSubs;
     return sortedSubs.filter(sub => 
       sub.name.toLowerCase().includes(query)
     );
-  }, [currentCategoryObj, examSearchQuery]);
+  }, [currentCategoryObj, examSearchQuery, targetExamSet]);
 
   const [selectedSubCategory, setSelectedSubCategory] = useState<string | null>(null);
   const [activeSubSubId, setActiveSubSubId] = useState<string | null>(null);
@@ -550,6 +557,27 @@ export default function MockTestsCatalog() {
   const [showBookmarks, setShowBookmarks] = useState<boolean>(false);
   const [examPickerOpen, setExamPickerOpen] = useState(false);
   const examPicker = <TargetExamPicker open={examPickerOpen} mode="edit" onClose={() => setExamPickerOpen(false)} />;
+  // Marks a category / exam the student chose; chosen ones are sorted first in the lists
+  const myExamBadge = myExamBadgeAt('left-2 top-2');
+  function myExamBadgeAt(pos: string) { return (
+    <span className={`absolute ${pos} z-[1] inline-flex items-center gap-0.5 rounded-full bg-[#1e4e79] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-blue-600`}>
+      <Target className="h-2.5 w-2.5" />
+      {language === 'hi' ? 'मेरी परीक्षा' : 'My exam'}
+    </span>
+  ); }
+  const hasTargets = !!targetExamIds?.length;
+  const myExamsButton = (
+    <button
+      type="button"
+      onClick={() => setExamPickerOpen(true)}
+      className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] sm:text-xs font-semibold text-[#1e4e79] hover:border-[#1e4e79] dark:border-slate-800 dark:bg-slate-900 dark:text-blue-400 cursor-pointer"
+    >
+      <Target className="h-3.5 w-3.5" />
+      {hasTargets
+        ? (language === 'hi' ? `मेरी परीक्षाएं (${targetExamIds!.length})` : `My exams (${targetExamIds!.length})`)
+        : (language === 'hi' ? 'अपनी परीक्षाएं चुनें' : 'Choose my exams')}
+    </button>
+  );
 
   const handleStartExam = (test: MockTestItem) => {
     if (!currentUser) {
@@ -822,17 +850,17 @@ export default function MockTestsCatalog() {
                     </div>
                   )}
 
-                  {/* My exams (chosen after the first login), below the recent tests */}
-                  <MyExamsSection compact onEdit={() => setExamPickerOpen(true)} />
-
-                  {/* EXAM CATEGORIES SECTION */}
-                  <div className="mb-1">
-                    <h2 className="text-base font-semibold text-slate-900 dark:text-white">
-                      Exam Categories
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">
-                      Select a category to explore mock tests
-                    </p>
+                  {/* EXAM CATEGORIES SECTION (the student's chosen exams lead) */}
+                  <div className="mb-1 flex items-end justify-between gap-3">
+                    <div className="min-w-0">
+                      <h2 className="text-base font-semibold text-slate-900 dark:text-white">
+                        Exam Categories
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        Select a category to explore mock tests
+                      </p>
+                    </div>
+                    {currentUser ? myExamsButton : null}
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 gap-3">
                     {filteredCatalog.map(cat => {
@@ -847,8 +875,9 @@ export default function MockTestsCatalog() {
                           key={cat.id}
                           data-tour={cat.id === tourTarget.catId ? 'ts-category' : undefined}
                           onClick={() => handleCategorySelect(cat.id)}
-                          className="w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer"
+                          className={`relative w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer ${targetCatSet.has(cat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
                         >
+                          {targetCatSet.has(cat.id) ? myExamBadge : null}
                           {/* Logo/Icon Container */}
                           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-lg flex items-center justify-center border border-slate-100 shadow-sm overflow-hidden mb-3 bg-white transition duration-300">
                             {cat.logoUrl ? (
@@ -929,8 +958,9 @@ export default function MockTestsCatalog() {
                             key={subCat.id}
                             data-tour={subCat.id === tourTarget.examId ? 'ts-exam' : undefined}
                             onClick={() => handleSubCategorySelect(subCat.id)}
-                            className="relative overflow-hidden w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer group"
+                            className={`relative overflow-hidden w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer group ${targetExamSet.has(subCat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
                           >
+                            {targetExamSet.has(subCat.id) ? myExamBadge : null}
                             {/* Radial Glow on Hover */}
                             <div 
                               className="absolute -right-16 -top-16 w-32 h-32 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
@@ -1599,6 +1629,8 @@ export default function MockTestsCatalog() {
                   </p>
                 </div>
 
+                <div className="flex items-center gap-2 md:justify-end md:flex-1">
+                {currentUser ? myExamsButton : null}
                 {/* Categories Search Bar */}
                 <div className="relative max-w-sm w-full">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400 dark:text-slate-500">
@@ -1619,6 +1651,7 @@ export default function MockTestsCatalog() {
                       ✕
                     </button>
                   )}
+                </div>
                 </div>
               </div>
 
@@ -1714,9 +1747,6 @@ export default function MockTestsCatalog() {
                 </div>
               )}
 
-              {/* My exams (chosen after the first login), below the recent tests */}
-              {!examSearchQuery && <div className="mb-6 empty:hidden"><MyExamsSection onEdit={() => setExamPickerOpen(true)} /></div>}
-
               <div className="exam-category-grid">
                 {getFilteredCatalogForSearch.map(cat => {
                   const isSsc = cat.id === 'ssc';
@@ -1734,8 +1764,9 @@ export default function MockTestsCatalog() {
                         setSelectedSubCategory(null);
                         setActiveSubSubId(null);
                       }}
-                      className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative"
+                      className={`bg-white dark:bg-slate-950 border p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative ${targetCatSet.has(cat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
                     >
+                      {targetCatSet.has(cat.id) ? myExamBadgeAt('-top-2 right-3') : null}
                       {/* Left details */}
                       <div className="flex-1 flex flex-col justify-between min-w-0">
                         <div>
@@ -1879,8 +1910,9 @@ export default function MockTestsCatalog() {
                       key={subCat.id}
                       data-tour={subCat.id === tourTarget.examId ? 'ts-exam' : undefined}
                       onClick={() => { setSelectedSubCategory(subCat.id); setActiveSubSubId(null); }}
-                      className="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative"
+                      className={`bg-white dark:bg-slate-950 border p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative ${targetExamSet.has(subCat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
                     >
+                      {targetExamSet.has(subCat.id) ? myExamBadgeAt('-top-2 right-3') : null}
                       {/* Left details */}
                       <div className="flex-1 flex flex-col justify-between min-w-0">
                         <div>

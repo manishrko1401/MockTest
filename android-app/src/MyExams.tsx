@@ -1,17 +1,16 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ArrowLeft, Check, CheckCircle2, ChevronRight, Clock, Pencil, PlayCircle, Plus, Search, Sparkles, Target, X } from 'lucide-react-native';
+import { ArrowLeft, Check, ChevronRight, Pencil, Search, Sparkles, Target, X } from 'lucide-react-native';
 import { request } from './api';
 import { useData } from './data';
 import { useI18n } from './i18n';
-import { useNav } from './nav';
 import { useSession } from './session';
 import { useTheme } from './theme';
-import { Button, Card, LinkText, ProgressBar, SectionTitle } from './ui';
+import { Button } from './ui';
 import {
-  AttemptedTests, TargetExamGroup, TargetExamOption, TargetExamTest, attemptedTests, cleanTargetExamIds, findTargetExam,
-  searchTargetExams, suggestTargetExams, targetExamGroups, targetExamProgress,
+  AttemptedTests, TargetExamGroup, TargetExamOption, attemptedTests, cleanTargetExamIds, findTargetExam,
+  searchTargetExams, suggestTargetExams, targetExamGroups,
 } from './shared/targetExams';
 
 // -----------------------------------------------------------------------------
@@ -288,7 +287,7 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
   );
 }
 
-// ---- Home / Tests section ---------------------------------------------------------------------
+// ---- Exam logo and the Me row ------------------------------------------------------------------
 
 /** Exam logo, else the category logo, else the first letter (some catalogue logos are dead links). */
 function ExamLogo({ urls, letter }: { urls: (string | undefined)[]; letter: string }) {
@@ -299,122 +298,6 @@ function ExamLogo({ urls, letter }: { urls: (string | undefined)[]; letter: stri
     return <View style={{ width: 38, height: 38, borderRadius: 9, backgroundColor: t.primarySoft, alignItems: 'center', justifyContent: 'center' }}><Text style={{ color: t.primary, fontWeight: '900' }}>{letter}</Text></View>;
   }
   return <Image key={list[i]} source={{ uri: list[i] }} onError={() => setI(n => n + 1)} style={{ width: 38, height: 38, borderRadius: 9, backgroundColor: '#fff' }} resizeMode="contain" />;
-}
-
-export function MyExamsSection({ style }: { style?: any }) {
-  const t = useTheme();
-  const { hi } = useI18n();
-  const nav = useNav();
-  const { user } = useSession();
-  const { catalog } = useData();
-  const save = useSaveTargetExams();
-  const attempted = useAttemptedTests();
-  const [editing, setEditing] = useState(false);
-  const chosen = user?.targetExams;
-
-  const cards = useMemo(() => (chosen || [])
-    .map(id => findTargetExam(catalog as any, id))
-    .filter(Boolean)
-    .map(f => ({ category: f!.category, exam: f!.exam, progress: targetExamProgress(f!.exam as any, attempted) })), [chosen, catalog, attempted]);
-  const suggestions = useMemo(() => (Array.isArray(chosen) && !chosen.length
-    ? suggestTargetExams(catalog as any, attempted, [], 2).map(id => findTargetExam(catalog as any, id)).filter(Boolean) as { category: any; exam: any }[]
-    : []), [chosen, catalog, attempted]);
-
-  if (!user || !Array.isArray(chosen) || !catalog.length) return null;
-  const nm = (x: { name: string; nameHi?: string }) => (hi && x.nameHi ? x.nameHi : x.name);
-  const title = (x: TargetExamTest) => (hi && x.test.titleHi ? x.test.titleHi : x.test.title || '');
-  const picker = editing ? <TargetExamPicker mode="edit" onClose={() => setEditing(false)} /> : null;
-
-  if (!cards.length) {
-    return (
-      <>
-        <Card style={[{ marginTop: 12, borderStyle: 'dashed', borderColor: t.accent, backgroundColor: t.accentSoft }, style]} flat>
-          <View style={{ flexDirection: 'row', gap: 12, alignItems: 'flex-start' }}>
-            <Target size={24} color={t.accent} />
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: t.text, fontWeight: '800', fontSize: 15 }}>{hi ? 'अपनी परीक्षाएं चुनें' : 'Pick the exams you are preparing for'}</Text>
-              <Text style={{ color: t.textSoft, fontSize: 12.5, marginTop: 2 }}>{hi ? 'वे यहां दिखेंगी, अगले टेस्ट के साथ।' : 'They will show up here with your next test.'}</Text>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }}>
-                {suggestions.map(({ exam }) => (
-                  <Pressable key={exam.id} onPress={() => save([exam.id])} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6, backgroundColor: t.card, borderWidth: 1, borderColor: t.border }}>
-                    <Plus size={14} color={t.primary} />
-                    <Text numberOfLines={1} style={{ color: t.primary, fontWeight: '800', fontSize: 12.5, maxWidth: 170 }}>{nm(exam)}</Text>
-                  </Pressable>
-                ))}
-                <Button small title={hi ? 'परीक्षाएं चुनें' : 'Choose exams'} onPress={() => setEditing(true)} />
-              </View>
-            </View>
-          </View>
-        </Card>
-        {picker}
-      </>
-    );
-  }
-
-  return (
-    <View style={style}>
-      <SectionTitle right={<LinkText onPress={() => setEditing(true)}>{hi ? 'बदलें' : 'Change'}</LinkText>}>{hi ? 'मेरी परीक्षाएं' : 'My exams'}</SectionTitle>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginHorizontal: -16 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 10 }}>
-        {cards.map(({ category, exam, progress }) => {
-          const { total, done, resume, next } = progress;
-          const action = resume || next;
-          return (
-            <Card key={exam.id} style={{ width: 262, padding: 14 }}>
-              <Pressable onPress={() => nav.push({ name: 'exam', categoryId: category.id, examId: exam.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                <ExamLogo urls={[exam.logoUrl, category.logoUrl]} letter={exam.name.slice(0, 1)} />
-                <View style={{ flex: 1 }}>
-                  <Text numberOfLines={1} style={{ color: t.text, fontWeight: '800', fontSize: 14.5 }}>{nm(exam)}</Text>
-                  <Text numberOfLines={1} style={{ color: t.textMuted, fontSize: 12 }}>{nm(category)}</Text>
-                </View>
-                <ChevronRight size={18} color={t.textMuted} />
-              </Pressable>
-              {total ? (
-                <>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 12, marginBottom: 5 }}>
-                    <Text style={{ color: t.textSoft, fontSize: 12 }}>{hi ? `${total} में से ${done} टेस्ट दिए` : `${done} of ${total} tests done`}</Text>
-                    <Text style={{ color: t.text, fontSize: 12, fontWeight: '800' }}>{Math.round((done / total) * 100)}%</Text>
-                  </View>
-                  <ProgressBar value={done / total} height={6} color={t.success} />
-                  {action ? (
-                    <Pressable onPress={() => nav.push({ name: 'testInfo', testId: action.test.id })}
-                      style={({ pressed }) => ({ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 9, borderRadius: 12, padding: 10, backgroundColor: resume ? t.warningSoft : t.primarySoft, opacity: pressed ? 0.8 : 1 })}>
-                      {resume ? <Clock size={20} color={t.warning} /> : <PlayCircle size={20} color={t.primary} />}
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ color: resume ? t.warning : t.primary, fontWeight: '800', fontSize: 12 }}>
-                          {resume ? (hi ? 'टेस्ट जारी रखें' : 'Resume test') : done ? (hi ? 'अगला टेस्ट' : 'Next test') : (hi ? 'पहला टेस्ट शुरू करें' : 'Start your first test')}
-                        </Text>
-                        <Text numberOfLines={1} style={{ color: t.text, fontSize: 13, fontWeight: '600' }}>{title(action)}</Text>
-                      </View>
-                      <ChevronRight size={18} color={t.textMuted} />
-                    </Pressable>
-                  ) : (
-                    <Pressable onPress={() => nav.push({ name: 'exam', categoryId: category.id, examId: exam.id })}
-                      style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, padding: 10, backgroundColor: t.successSoft }}>
-                      <CheckCircle2 size={18} color={t.success} />
-                      <Text style={{ color: t.success, fontWeight: '800', fontSize: 12.5, flex: 1 }}>{hi ? 'सभी टेस्ट पूरे! दोबारा अभ्यास करें' : 'All tests done! Practise again'}</Text>
-                    </Pressable>
-                  )}
-                </>
-              ) : (
-                <View style={{ marginTop: 12, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 12, padding: 10, backgroundColor: t.cardAlt }}>
-                  <Sparkles size={16} color={t.accent} />
-                  <Text style={{ color: t.textSoft, fontSize: 12.5, flex: 1 }}>{hi ? 'इस परीक्षा के टेस्ट जल्द आ रहे हैं' : 'Tests for this exam are coming soon'}</Text>
-                </View>
-              )}
-            </Card>
-          );
-        })}
-        {cards.length ? (
-          <Pressable onPress={() => setEditing(true)} accessibilityLabel={hi ? 'परीक्षा जोड़ें' : 'Add an exam'}
-            style={({ pressed }) => ({ width: 120, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.border, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
-            <Plus size={22} color={t.textMuted} />
-            <Text style={{ color: t.textSoft, fontWeight: '700', fontSize: 12.5 }}>{hi ? 'परीक्षा जोड़ें' : 'Add an exam'}</Text>
-          </Pressable>
-        ) : null}
-      </ScrollView>
-      {picker}
-    </View>
-  );
 }
 
 /** One line for Me: the chosen exams and a Change button. */
