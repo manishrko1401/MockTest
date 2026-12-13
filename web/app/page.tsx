@@ -597,9 +597,6 @@ const formatSubCategoryName = (name: string) => {
             </div>
           )}
 
-          {/* My exams: the student's chosen exams, next test one tap away */}
-          <MyExamsSection compact onEdit={() => setExamPicker('edit')} />
-
           {/* 2. 4 PRIMARY ACTION BUTTONS (Same design as desktop) */}
           <div className="w-full grid grid-cols-2 gap-2.5 my-1">
             {/* 1. TEST SERIES */}
@@ -680,6 +677,9 @@ const formatSubCategoryName = (name: string) => {
 
           {/* Get the app: Windows & Android in one section */}
           <AppDownloadCard hi={language === 'hi'} />
+
+          {/* My exams: the student's chosen exams, next test one tap away (below the app section) */}
+          <MyExamsSection compact onEdit={() => setExamPicker('edit')} />
 
           {/* POPULAR CATEGORIES */}
           <section className="space-y-6 pt-2 border-t border-slate-200 dark:border-slate-900 relative z-10">
@@ -1015,9 +1015,6 @@ const formatSubCategoryName = (name: string) => {
                 </div>
               )}
 
-          {/* My exams: the student's chosen exams, next test one tap away */}
-          <div className="pt-1"><MyExamsSection onEdit={() => setExamPicker('edit')} /></div>
-
           {/* 4 PRIMARY ACTION BUTTONS (Just below Banner Section - Full Text Display) */}
           <div className="w-full grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-2.5 lg:gap-3.5 my-1.5">
             {/* 1. TEST SERIES */}
@@ -1102,6 +1099,9 @@ const formatSubCategoryName = (name: string) => {
 
           {/* Get the app: Windows & Android in one section */}
           <AppDownloadCard hi={language === 'hi'} />
+
+          {/* My exams: the student's chosen exams, next test one tap away (below the app section) */}
+          <MyExamsSection onEdit={() => setExamPicker('edit')} />
 
       {/* POPULAR EXAM CATEGORIES MARQUEE SECTION (Full width, 0 padding from left & right edges) */}
       <div className="-mx-3 md:-mx-6 w-[calc(100%+1.5rem)] md:w-[calc(100%+3rem)]">
