@@ -19,7 +19,7 @@ import MockTestsTour, { requestTestsTourStart } from '../../components/MockTests
 import OfflineDownloadButton from '../../components/OfflineDownloadButton';
 import BookmarkedQuestions from '../../components/BookmarkedQuestions';
 import TargetExamPicker from '../../components/TargetExamPicker';
-import { targetCategoryIds, targetsFirst } from '../../lib/targetExams';
+import { targetsFirst } from '../../lib/targetExams';
 
 import { processQuestionHtml, decodeHtml } from '../../lib/mathUtils';
 import { formatTestMarkingScheme } from '../../lib/markingUtils';
@@ -210,7 +210,6 @@ export default function MockTestsCatalog() {
     const ordered = (examCatalog || []).filter(cat => cat.id !== 'practice_series' && !cat.id.startsWith('ps_')).sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0));
     return targetsFirst(ordered, targetExamIds);
   }, [examCatalog, targetExamIds]);
-  const targetCatSet = React.useMemo(() => targetCategoryIds(testSeriesCatalog, targetExamIds), [testSeriesCatalog, targetExamIds]);
 
   // Tour: one real path through the catalog (category → exam → series that has tests)
   const tourTarget = React.useMemo(() => {
@@ -557,14 +556,6 @@ export default function MockTestsCatalog() {
   const [showBookmarks, setShowBookmarks] = useState<boolean>(false);
   const [examPickerOpen, setExamPickerOpen] = useState(false);
   const examPicker = <TargetExamPicker open={examPickerOpen} mode="edit" onClose={() => setExamPickerOpen(false)} />;
-  // Marks a category / exam the student chose; chosen ones are sorted first in the lists
-  const myExamBadge = myExamBadgeAt('left-2 top-2');
-  function myExamBadgeAt(pos: string) { return (
-    <span className={`absolute ${pos} z-[1] inline-flex items-center gap-0.5 rounded-full bg-[#1e4e79] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-blue-600`}>
-      <Target className="h-2.5 w-2.5" />
-      {language === 'hi' ? 'मेरी परीक्षा' : 'My exam'}
-    </span>
-  ); }
   const hasTargets = !!targetExamIds?.length;
   const myExamsButton = (
     <button
@@ -875,9 +866,8 @@ export default function MockTestsCatalog() {
                           key={cat.id}
                           data-tour={cat.id === tourTarget.catId ? 'ts-category' : undefined}
                           onClick={() => handleCategorySelect(cat.id)}
-                          className={`relative w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer ${targetCatSet.has(cat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
+                          className={`relative w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer border-slate-200 dark:border-slate-800`}
                         >
-                          {targetCatSet.has(cat.id) ? myExamBadge : null}
                           {/* Logo/Icon Container */}
                           <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-lg flex items-center justify-center border border-slate-100 shadow-sm overflow-hidden mb-3 bg-white transition duration-300">
                             {cat.logoUrl ? (
@@ -958,9 +948,8 @@ export default function MockTestsCatalog() {
                             key={subCat.id}
                             data-tour={subCat.id === tourTarget.examId ? 'ts-exam' : undefined}
                             onClick={() => handleSubCategorySelect(subCat.id)}
-                            className={`relative overflow-hidden w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer group ${targetExamSet.has(subCat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
+                            className={`relative overflow-hidden w-full flex flex-col items-center text-center p-4 sm:p-6 bg-white dark:bg-slate-950 border rounded-lg transition-all duration-300 hover:border-blue-500 dark:hover:border-blue-400 cursor-pointer group border-slate-200 dark:border-slate-800`}
                           >
-                            {targetExamSet.has(subCat.id) ? myExamBadge : null}
                             {/* Radial Glow on Hover */}
                             <div 
                               className="absolute -right-16 -top-16 w-32 h-32 rounded-full blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
@@ -1764,9 +1753,8 @@ export default function MockTestsCatalog() {
                         setSelectedSubCategory(null);
                         setActiveSubSubId(null);
                       }}
-                      className={`bg-white dark:bg-slate-950 border p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative ${targetCatSet.has(cat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
+                      className={`bg-white dark:bg-slate-950 border p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative border-slate-200 dark:border-slate-800`}
                     >
-                      {targetCatSet.has(cat.id) ? myExamBadgeAt('-top-2 right-3') : null}
                       {/* Left details */}
                       <div className="flex-1 flex flex-col justify-between min-w-0">
                         <div>
@@ -1910,9 +1898,8 @@ export default function MockTestsCatalog() {
                       key={subCat.id}
                       data-tour={subCat.id === tourTarget.examId ? 'ts-exam' : undefined}
                       onClick={() => { setSelectedSubCategory(subCat.id); setActiveSubSubId(null); }}
-                      className={`bg-white dark:bg-slate-950 border p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative ${targetExamSet.has(subCat.id) ? 'border-[#1e4e79]/60 dark:border-blue-500/60' : 'border-slate-200 dark:border-slate-800'}`}
+                      className={`bg-white dark:bg-slate-950 border p-3 sm:p-3.5 rounded-lg flex flex-row justify-between gap-2.5 group text-left w-full cursor-pointer transition-all duration-300 hover:border-blue-500/40 dark:hover:border-blue-400/40 relative border-slate-200 dark:border-slate-800`}
                     >
-                      {targetExamSet.has(subCat.id) ? myExamBadgeAt('-top-2 right-3') : null}
                       {/* Left details */}
                       <div className="flex-1 flex flex-col justify-between min-w-0">
                         <div>

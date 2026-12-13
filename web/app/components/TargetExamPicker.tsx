@@ -1,30 +1,43 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, Check, ChevronRight, Loader2, Search, Sparkles, Target, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronDown, Loader2, Minus, Search, X } from 'lucide-react';
 import { useAuth } from '../AuthContext';
-import {
-  TargetExamGroup, TargetExamOption, attemptedTests, searchTargetExams, suggestTargetExams, targetExamGroups,
-} from '../lib/targetExams';
+import { TargetExamGroup, TargetExamOption, searchTargetExams, targetExamGroups } from '../lib/targetExams';
 
 // "Which exams are you preparing for?" Opens by itself once after the first login (mode "first",
-// closing it counts as "skip"), and from the My exams section / profile to change the choice.
-// Two steps: first the exam categories, then the exams of the category the student opens.
-// Search jumps straight to exams from any category.
+// closing it counts as "skip"), and from the categories heading / profile to change the choice.
+// One list: every exam category is a row. Its checkbox picks the whole category; opening the row
+// shows its exams to pick one by one. Search narrows the list.
 
-function Logo({ src, label, size = 'md' }: { src: string; label: string; size?: 'sm' | 'md' }) {
+type State = 'all' | 'some' | 'none';
+
+function Box({ state }: { state: State }) {
+  const on = state !== 'none';
+  return (
+    <span
+      aria-hidden
+      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 transition-colors ${
+        on ? 'border-[#1e4e79] bg-[#1e4e79] text-white dark:border-blue-500 dark:bg-blue-600' : 'border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-900'
+      }`}
+    >
+      {state === 'all' ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : state === 'some' ? <Minus className="h-3.5 w-3.5" strokeWidth={3} /> : null}
+    </span>
+  );
+}
+
+function Logo({ src, label }: { src: string; label: string }) {
   const [broken, setBroken] = useState(false);
-  const box = size === 'sm' ? 'h-8 w-8 text-xs' : 'h-11 w-11 text-sm';
   if (src && !broken) {
     return (
-      <span className={`${box} flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700`}>
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white p-1 dark:border-slate-700">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-contain" />
       </span>
     );
   }
   return (
-    <span className={`${box} flex shrink-0 items-center justify-center rounded-lg bg-[#1e4e79]/10 font-bold text-[#1e4e79] dark:bg-blue-500/15 dark:text-blue-300`}>
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-sm font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-300">
       {(label.trim()[0] || '?').toUpperCase()}
     </span>
   );
@@ -34,37 +47,33 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
   const { currentUser, examCatalog, language, saveTargetExams } = useAuth();
   const hi = language === 'hi';
   const [selected, setSelected] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const [query, setQuery] = useState('');
-  const [openCat, setOpenCat] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  const searchRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const groups = useMemo(() => targetExamGroups(examCatalog), [examCatalog]);
   const byId = useMemo(() => new Map(groups.flatMap(g => g.exams).map(e => [e.id, e])), [groups]);
-  const results = useMemo(() => searchTargetExams(groups, query), [groups, query]);
-  const suggested = useMemo(() => {
-    if (!currentUser) return [];
-    return suggestTargetExams(examCatalog, attemptedTests(currentUser.testSessions), []).map(id => byId.get(id)).filter(Boolean) as TargetExamOption[];
-  }, [currentUser, examCatalog, byId]);
-  const category = openCat ? groups.find(g => g.categoryId === openCat) || null : null;
   const searching = !!query.trim();
+  // While searching: only the categories with a match, showing just the matching exams
+  const shown = useMemo<TargetExamGroup[]>(() => {
+    if (!searching) return groups;
+    const hits = new Set(searchTargetExams(groups, query).map(e => e.id));
+    return groups.map(g => ({ ...g, exams: g.exams.filter(e => hits.has(e.id)) })).filter(g => g.exams.length);
+  }, [groups, query, searching]);
 
   // Fresh start each time it opens: the saved choice (exams no longer in the catalogue dropped)
   useEffect(() => {
     if (!open) return;
     setSelected((currentUser?.targetExams || []).filter(id => byId.has(id)));
+    setExpanded([]);
     setQuery('');
-    setOpenCat(null);
     setError('');
     setSaving(false);
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A new view starts at the top
-  useEffect(() => {
-    bodyRef.current?.scrollTo({ top: 0 });
-  }, [openCat, searching]);
+  useEffect(() => { bodyRef.current?.scrollTo({ top: 0 }); }, [searching]);
 
   const save = async (ids: string[]) => {
     setSaving(true);
@@ -80,13 +89,12 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
     else onClose();
   };
 
-  // Escape steps back: search → category → close
+  // Escape clears the search first, then closes
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       if (query) setQuery('');
-      else if (openCat) setOpenCat(null);
       else dismiss();
     };
     window.addEventListener('keydown', onKey);
@@ -95,106 +103,60 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
 
   if (!open || !currentUser) return null;
 
-  const toggle = (id: string) => {
+  const examName = (e: TargetExamOption) => (hi && e.nameHi ? e.nameHi : e.name);
+  const catName = (g: TargetExamGroup) => (hi && g.categoryNameHi ? g.categoryNameHi : g.categoryName);
+  const chosenIn = (g: TargetExamGroup) => g.exams.filter(e => selected.includes(e.id)).length;
+  const stateOf = (g: TargetExamGroup): State => {
+    const n = chosenIn(g);
+    return n === 0 ? 'none' : n === g.exams.length ? 'all' : 'some';
+  };
+  const toggleExam = (id: string) => {
     setError('');
     setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   };
-  const examName = (e: TargetExamOption) => (hi && e.nameHi ? e.nameHi : e.name);
-  const catName = (e: { categoryName: string; categoryNameHi: string }) => (hi && e.categoryNameHi ? e.categoryNameHi : e.categoryName);
-  const chosenIn = (g: TargetExamGroup) => g.exams.filter(e => selected.includes(e.id)).length;
-  const testsIn = (g: TargetExamGroup) => g.exams.reduce((a, e) => a + e.testCount, 0);
-  const testsLabel = (n: number) => (hi ? `${n} टेस्ट` : `${n} ${n === 1 ? 'test' : 'tests'}`);
-  const openCategory = (id: string) => {
-    setQuery('');
-    setOpenCat(id);
-  };
-
-  // One exam as a tickable row
-  const examRow = (e: TargetExamOption, showCategory = false) => {
-    const on = selected.includes(e.id);
-    return (
-      <button
-        key={e.id}
-        type="button"
-        role="checkbox"
-        aria-checked={on}
-        onClick={() => toggle(e.id)}
-        className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors ${
-          on
-            ? 'border-[#1e4e79] bg-[#1e4e79]/[0.06] ring-1 ring-[#1e4e79] dark:border-blue-500 dark:bg-blue-500/10 dark:ring-blue-500'
-            : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700 dark:hover:bg-slate-800/60'
-        }`}
-      >
-        <Logo src={e.logoUrl} label={e.name} size="sm" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-slate-800 dark:text-slate-100">{examName(e)}</span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
-            {e.testCount > 0 ? (
-              <span>{testsLabel(e.testCount)}</span>
-            ) : (
-              <span className="font-semibold text-amber-600 dark:text-amber-400">{hi ? 'टेस्ट जल्द आएंगे' : 'Tests coming soon'}</span>
-            )}
-            {showCategory ? <span className="truncate">· {catName(e)}</span> : null}
-          </span>
-        </span>
-        <span
-          className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-colors ${
-            on ? 'border-[#1e4e79] bg-[#1e4e79] text-white dark:border-blue-500 dark:bg-blue-600' : 'border-slate-300 dark:border-slate-600'
-          }`}
-        >
-          {on ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : null}
-        </span>
-      </button>
-    );
-  };
-
-  const allOn = category ? category.exams.every(e => selected.includes(e.id)) : false;
-  const toggleAll = (g: TargetExamGroup) => {
+  // The whole category (or, while searching, the exams shown for it)
+  const toggleGroup = (g: TargetExamGroup) => {
     setError('');
     const ids = g.exams.map(e => e.id);
-    setSelected(s => (allOn ? s.filter(id => !ids.includes(id)) : [...s, ...ids.filter(id => !s.includes(id))]));
+    const all = ids.every(id => selected.includes(id));
+    setSelected(s => (all ? s.filter(id => !ids.includes(id)) : [...s, ...ids.filter(id => !s.includes(id))]));
   };
+  const toggleOpen = (id: string) => setExpanded(x => (x.includes(id) ? x.filter(y => y !== id) : [...x, id]));
+  const testsText = (n: number) => (n ? (hi ? `${n} टेस्ट` : `${n} ${n === 1 ? 'test' : 'tests'}`) : (hi ? 'टेस्ट जल्द' : 'Tests coming soon'));
+  const count = selected.length;
 
   return (
-    <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-slate-900/60 dark:bg-slate-950/80 sm:p-4 animate-fade-in" onClick={dismiss}>
+    <div className="fixed inset-0 z-[1000] flex items-end sm:items-center justify-center bg-slate-900/50 dark:bg-slate-950/80 sm:p-4 animate-fade-in" onClick={dismiss}>
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="target-exam-title"
         onClick={e => e.stopPropagation()}
-        className="flex h-[92dvh] sm:h-[min(720px,88vh)] w-full sm:max-w-2xl flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+        className="flex h-[90dvh] sm:h-[min(680px,86vh)] w-full sm:max-w-lg flex-col overflow-hidden rounded-t-2xl sm:rounded-2xl bg-white shadow-2xl dark:bg-slate-900 dark:ring-1 dark:ring-slate-800"
       >
         {/* Header */}
-        <div className="border-b border-slate-200 px-4 sm:px-6 pt-4 sm:pt-5 pb-3 dark:border-slate-800">
-          <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-slate-200 dark:bg-slate-700 sm:hidden" />
-          <div className="flex items-start gap-3">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
-              <Target className="h-5 w-5" />
-            </div>
-            <div className="min-w-0 flex-1">
-              <h2 id="target-exam-title" className="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 leading-tight">
+        <div className="px-5 pt-5 pb-4">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <h2 id="target-exam-title" className="text-lg font-bold leading-tight text-slate-900 dark:text-slate-100">
                 {hi ? 'आप किन परीक्षाओं की तैयारी कर रहे हैं?' : 'Which exams are you preparing for?'}
               </h2>
-              <p className="mt-1 text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
-                {hi
-                  ? 'पहले एक कैटेगरी चुनें, फिर उसकी परीक्षाएं। जितनी चाहें उतनी चुनें।'
-                  : 'Choose a category, then tick your exams. Pick as many as you like.'}
+              <p className="mt-1 text-[13px] text-slate-500 dark:text-slate-400">
+                {hi ? 'पूरी कैटेगरी चुनें या उसे खोलकर अलग-अलग परीक्षाएं।' : 'Select a whole category, or open it to pick single exams.'}
               </p>
             </div>
-            <button type="button" onClick={dismiss} aria-label={hi ? 'बंद करें' : 'Close'} className="-mr-1 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+            <button type="button" onClick={dismiss} aria-label={hi ? 'बंद करें' : 'Close'} className="-mr-1.5 -mt-1 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
               <X className="h-5 w-5" />
             </button>
           </div>
-
-          <label className="relative mt-3 block">
+          <label className="relative mt-4 block">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
-              ref={searchRef}
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder={hi ? 'सीधे खोजें, जैसे SSC CGL, NTPC, JEE' : 'Or search directly, e.g. SSC CGL, NTPC, JEE'}
+              placeholder={hi ? 'परीक्षा खोजें' : 'Search exams'}
               aria-label={hi ? 'परीक्षा खोजें' : 'Search exams'}
-              className="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-9 pr-9 text-sm text-slate-800 outline-none focus:border-[#1e4e79] focus:bg-white focus:ring-2 focus:ring-[#1e4e79]/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-500"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-9 text-sm text-slate-800 outline-none placeholder:text-slate-400 focus:border-[#1e4e79] focus:bg-white focus:ring-2 focus:ring-[#1e4e79]/15 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-blue-500"
             />
             {query ? (
               <button type="button" onClick={() => setQuery('')} aria-label={hi ? 'खोज साफ़ करें' : 'Clear search'} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
@@ -202,152 +164,97 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
               </button>
             ) : null}
           </label>
-
-          {/* Chosen so far */}
-          {selected.length ? (
-            <div className="-mx-4 sm:-mx-6 mt-2.5 flex items-center gap-1.5 overflow-x-auto px-4 sm:px-6 pb-0.5 [scrollbar-width:thin]">
-              <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-                {hi ? `चुनी गई (${selected.length})` : `Chosen (${selected.length})`}
-              </span>
-              {selected.map(id => {
-                const e = byId.get(id);
-                if (!e) return null;
-                return (
-                  <button key={id} type="button" onClick={() => toggle(id)} aria-label={hi ? `${examName(e)} हटाएं` : `Remove ${examName(e)}`}
-                    className="inline-flex max-w-[220px] shrink-0 items-center gap-1 rounded-full bg-[#1e4e79]/10 px-2.5 py-1 text-xs font-semibold text-[#1e4e79] hover:bg-[#1e4e79]/20 dark:bg-blue-500/15 dark:text-blue-300">
-                    <span className="truncate">{examName(e)}</span>
-                    <X className="h-3 w-3 shrink-0" />
-                  </button>
-                );
-              })}
-            </div>
-          ) : null}
         </div>
 
-        {/* Body */}
-        <div ref={bodyRef} className="flex-1 overflow-y-auto px-4 sm:px-6 py-4">
-          {searching ? (
-            results.length ? (
-              <div className="space-y-2">
-                <p className="mb-1 text-xs font-semibold text-slate-500 dark:text-slate-400">
-                  {hi ? `${results.length} परीक्षाएं मिलीं` : `${results.length} ${results.length === 1 ? 'exam' : 'exams'} found`}
-                </p>
-                {results.slice(0, 40).map(e => examRow(e, true))}
-              </div>
-            ) : (
-              <p className="py-10 text-center text-sm text-slate-500">{hi ? 'कोई परीक्षा नहीं मिली। दूसरा नाम लिखकर देखें।' : 'No exam found. Try another name.'}</p>
-            )
-          ) : category ? (
-            <div key={category.categoryId} className="animate-fade-in">
-              <button
-                type="button"
-                onClick={() => setOpenCat(null)}
-                className="mb-3 inline-flex items-center gap-1.5 rounded-lg py-1 pr-2 text-sm font-semibold text-[#1e4e79] hover:underline dark:text-blue-300"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                {hi ? 'सभी कैटेगरी' : 'All categories'}
-              </button>
-              <div className="mb-3 flex items-center gap-3 rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">
-                <Logo src={category.logoUrl} label={category.categoryName} />
-                <div className="min-w-0 flex-1">
-                  <h3 className="truncate text-base font-bold text-slate-900 dark:text-slate-100">{catName(category)}</h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    {hi
-                      ? `${category.exams.length} परीक्षाएं · ${chosenIn(category)} चुनी गई`
-                      : `${category.exams.length} ${category.exams.length === 1 ? 'exam' : 'exams'} · ${chosenIn(category)} chosen`}
-                  </p>
-                </div>
-                {category.exams.length > 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleAll(category)}
-                    className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#1e4e79] hover:text-[#1e4e79] dark:border-slate-600 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300"
-                  >
-                    {allOn ? (hi ? 'सब हटाएं' : 'Clear all') : (hi ? 'सब चुनें' : 'Select all')}
-                  </button>
-                ) : null}
-              </div>
-              <div className="space-y-2">{category.exams.map(e => examRow(e))}</div>
-            </div>
-          ) : (
-            <div className="animate-fade-in space-y-5">
-              {suggested.length ? (
-                <section>
-                  <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-700 dark:text-slate-300">
-                    <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-                    {hi ? 'आपके दिए टेस्ट के आधार पर' : 'Based on the tests you took'}
-                  </h3>
-                  <div className="space-y-2">{suggested.map(e => examRow(e, true))}</div>
-                </section>
-              ) : null}
-              <section>
-                <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                  {hi ? 'कैटेगरी चुनें' : 'Choose a category'}
-                </h3>
-                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                  {groups.map(g => {
-                    const n = chosenIn(g);
-                    const tests = testsIn(g);
-                    return (
+        {/* Categories, each opening to its exams */}
+        <div ref={bodyRef} className="flex-1 overflow-y-auto border-t border-slate-100 dark:border-slate-800">
+          {shown.length ? (
+            <ul>
+              {shown.map(g => {
+                const isOpen = searching || expanded.includes(g.categoryId);
+                const state = stateOf(g);
+                const n = chosenIn(g);
+                const listId = `tep-${g.categoryId}`;
+                return (
+                  <li key={g.categoryId} className="border-b border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center gap-1 pl-3 pr-2">
                       <button
-                        key={g.categoryId}
                         type="button"
-                        onClick={() => openCategory(g.categoryId)}
-                        className={`group relative flex flex-col items-start gap-2 rounded-xl border p-3 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${
-                          n
-                            ? 'border-[#1e4e79] bg-[#1e4e79]/[0.05] dark:border-blue-500 dark:bg-blue-500/10'
-                            : 'border-slate-200 bg-white hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700'
-                        }`}
+                        role="checkbox"
+                        aria-checked={state === 'all' ? true : state === 'some' ? 'mixed' : false}
+                        aria-label={hi ? `पूरी ${catName(g)} चुनें` : `Select all of ${catName(g)}`}
+                        onClick={() => toggleGroup(g)}
+                        className="rounded-lg p-2 hover:bg-slate-100 dark:hover:bg-slate-800"
                       >
-                        <div className="flex w-full items-start justify-between gap-2">
-                          <Logo src={g.logoUrl} label={g.categoryName} />
-                          {n ? (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-[#1e4e79] px-2 py-0.5 text-[10px] font-bold text-white dark:bg-blue-600">
-                              <Check className="h-3 w-3" strokeWidth={3} />
-                              {n}
-                            </span>
-                          ) : (
-                            <ChevronRight className="h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-0.5 group-hover:text-slate-500 dark:text-slate-600" />
-                          )}
-                        </div>
-                        <span className="line-clamp-2 text-[13px] sm:text-sm font-bold leading-snug text-slate-800 dark:text-slate-100">{catName(g)}</span>
-                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                          {hi ? `${g.exams.length} परीक्षाएं` : `${g.exams.length} ${g.exams.length === 1 ? 'exam' : 'exams'}`}
-                          {tests ? ` · ${testsLabel(tests)}` : ''}
-                        </span>
+                        <Box state={state} />
                       </button>
-                    );
-                  })}
-                </div>
-              </section>
-            </div>
+                      <button
+                        type="button"
+                        onClick={() => !searching && toggleOpen(g.categoryId)}
+                        aria-expanded={isOpen}
+                        aria-controls={listId}
+                        className="flex min-w-0 flex-1 items-center gap-3 rounded-lg py-3 pl-1 pr-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                      >
+                        <Logo src={g.logoUrl} label={g.categoryName} />
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{catName(g)}</span>
+                          <span className={`block text-xs ${n ? 'font-medium text-[#1e4e79] dark:text-blue-400' : 'text-slate-500 dark:text-slate-400'}`}>
+                            {n
+                              ? (hi ? `${g.exams.length} में से ${n} चुनी गई` : `${n} of ${g.exams.length} selected`)
+                              : (hi ? `${g.exams.length} परीक्षाएं` : `${g.exams.length} ${g.exams.length === 1 ? 'exam' : 'exams'}`)}
+                          </span>
+                        </span>
+                        {!searching ? <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} /> : null}
+                      </button>
+                    </div>
+                    {isOpen ? (
+                      <ul id={listId} className="pb-2">
+                        {g.exams.map(e => {
+                          const on = selected.includes(e.id);
+                          return (
+                            <li key={e.id}>
+                              <button
+                                type="button"
+                                role="checkbox"
+                                aria-checked={on}
+                                onClick={() => toggleExam(e.id)}
+                                className="flex w-full items-center gap-3 py-2 pl-[3.75rem] pr-5 text-left hover:bg-slate-50 dark:hover:bg-slate-800/50"
+                              >
+                                <Box state={on ? 'all' : 'none'} />
+                                <span className="min-w-0 flex-1 truncate text-sm text-slate-800 dark:text-slate-200">{examName(e)}</span>
+                                <span className={`shrink-0 text-xs ${e.testCount ? 'text-slate-400' : 'text-amber-600 dark:text-amber-400'}`}>{testsText(e.testCount)}</span>
+                              </button>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <p className="px-5 py-12 text-center text-sm text-slate-500">{hi ? 'कोई परीक्षा नहीं मिली। दूसरा नाम लिखकर देखें।' : 'No exam found. Try another name.'}</p>
           )}
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-200 px-4 sm:px-6 py-3 dark:border-slate-800" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
+        <div className="border-t border-slate-100 px-5 py-3 dark:border-slate-800" style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}>
           {error ? <p className="mb-2 text-xs font-medium text-rose-600" role="alert">{error}</p> : null}
           <div className="flex items-center gap-3">
-            {category && !searching ? (
-              <button type="button" onClick={() => setOpenCat(null)} disabled={saving} className="inline-flex items-center gap-1 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50 dark:text-slate-300 dark:hover:bg-slate-800">
-                <ArrowLeft className="h-4 w-4" />
-                {hi ? 'वापस' : 'Back'}
-              </button>
-            ) : (
-              <button type="button" onClick={dismiss} disabled={saving} className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200">
-                {mode === 'first' ? (hi ? 'अभी नहीं' : 'Skip for now') : (hi ? 'रद्द करें' : 'Cancel')}
-              </button>
-            )}
+            <button type="button" onClick={dismiss} disabled={saving} className="rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50 dark:hover:bg-slate-800 dark:hover:text-slate-200">
+              {mode === 'first' ? (hi ? 'अभी नहीं' : 'Skip for now') : (hi ? 'रद्द करें' : 'Cancel')}
+            </button>
             <button
               type="button"
               onClick={() => save(selected)}
-              disabled={saving || (mode === 'first' && selected.length === 0)}
-              className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#1e4e79] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#173d60] disabled:cursor-not-allowed disabled:opacity-50 dark:bg-blue-600 dark:hover:bg-blue-500"
+              disabled={saving || (mode === 'first' && count === 0)}
+              className="ml-auto inline-flex items-center gap-2 rounded-xl bg-[#1e4e79] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#173d60] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-blue-600 dark:hover:bg-blue-500"
             >
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
-              {selected.length
-                ? (hi ? `सेव करें (${selected.length})` : `Save my exams (${selected.length})`)
-                : mode === 'edit' ? (hi ? 'सब हटाकर सेव करें' : 'Save with none') : (hi ? 'परीक्षा चुनें' : 'Pick an exam')}
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+              {count
+                ? (hi ? `सेव करें (${count})` : `Save (${count} ${count === 1 ? 'exam' : 'exams'})`)
+                : mode === 'edit' ? (hi ? 'सब हटाकर सेव करें' : 'Save with none') : (hi ? 'परीक्षा चुनें' : 'Select an exam')}
             </button>
           </div>
         </div>

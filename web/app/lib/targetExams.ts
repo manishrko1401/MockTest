@@ -123,12 +123,6 @@ export function targetsFirst<C extends { id: string; subCategories?: { id: strin
     .map(x => x.cat);
 }
 
-/** Ids of the categories that hold at least one chosen exam. */
-export function targetCategoryIds(cats: { id: string; subCategories?: { id: string }[] }[] | null | undefined, targetIds: string[] | null | undefined): Set<string> {
-  const want = new Set(targetIds || []);
-  return new Set((cats || []).filter(c => (c.subCategories || []).some(s => want.has(s.id))).map(c => c.id));
-}
-
 /** Finds an exam (and its category) by id. */
 export function findTargetExam(catalog: AnyCategory[] | null | undefined, examId: string): { category: AnyCategory; exam: AnyExam } | null {
   for (const c of catalog || []) {

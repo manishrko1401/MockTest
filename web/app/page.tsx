@@ -262,7 +262,6 @@ const formatSubCategoryName = (name: string) => {
       desc: c.desc || c.description || '',
       count: c.count || c.countText || (c.subCategories?.length ? `${c.subCategories.length}+ Tests` : '40+ Tests'),
       logoUrl: c.logoUrl || null,
-      isTarget: (c.subCategories || []).some((s: any) => want.has(s.id)),
       subCategories: c.subCategories || (EXAMS_BY_CATEGORY[c.id] ? EXAMS_BY_CATEGORY[c.id].map(e => ({ id: e.id, name: formatSubCategoryName(e.name) })) : [])
     }));
   }, [examCatalog, targetExamIds]);
@@ -732,15 +731,9 @@ const formatSubCategoryName = (name: string) => {
                             <IconComponent className="h-4 w-4" />
                           </div>
                         )}
-                        {cat.isTarget ? (
-                          <span className="rounded-full bg-[#1e4e79] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white dark:bg-blue-600">
-                            {language === 'hi' ? 'मेरी परीक्षा' : 'My exam'}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                            {cat.count}
-                          </span>
-                        )}
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                          {cat.count}
+                        </span>
                       </div>
                       <h4 className="font-semibold text-xs text-slate-900 dark:text-white mb-1 line-clamp-1">{getLocalizedName(cat, language)}</h4>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight font-semibold line-clamp-2">{cat.desc}</p>
