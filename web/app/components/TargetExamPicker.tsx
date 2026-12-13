@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Loader2, Search, Sparkles, Target, X } from 'lucide-react';
 import { useAuth } from '../AuthContext';
 import {
-  MAX_TARGET_EXAMS, TargetExamOption, attemptedTests, searchTargetExams, suggestTargetExams, targetExamGroups,
+  TargetExamOption, attemptedTests, searchTargetExams, suggestTargetExams, targetExamGroups,
 } from '../lib/targetExams';
 
 // "Which exams are you preparing for?" Opens by itself once after the first login (mode "first",
@@ -61,30 +61,25 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
 
   if (!open || !currentUser) return null;
 
-  const full = selected.length >= MAX_TARGET_EXAMS;
   const toggle = (id: string) => {
     setError('');
-    setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : s.length >= MAX_TARGET_EXAMS ? s : [...s, id]));
+    setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   };
   const examName = (e: TargetExamOption) => (hi && e.nameHi ? e.nameHi : e.name);
   const catName = (e: { categoryName: string; categoryNameHi: string }) => (hi && e.categoryNameHi ? e.categoryNameHi : e.categoryName);
 
   const chip = (e: TargetExamOption, showCategory = false) => {
     const on = selected.includes(e.id);
-    const blocked = !on && full;
     return (
       <button
         key={e.id}
         type="button"
         onClick={() => toggle(e.id)}
-        disabled={blocked}
         aria-pressed={on}
         className={`group inline-flex items-center gap-1.5 max-w-full rounded-full border px-3 py-1.5 text-left text-xs sm:text-[13px] font-medium transition-colors ${
           on
             ? 'border-[#1e4e79] bg-[#1e4e79] text-white dark:border-blue-500 dark:bg-blue-600'
-            : blocked
-              ? 'cursor-not-allowed border-slate-200 text-slate-400 dark:border-slate-800 dark:text-slate-600'
-              : 'border-slate-300 bg-white text-slate-700 hover:border-[#1e4e79] hover:text-[#1e4e79] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300'
+ : 'border-slate-300 bg-white text-slate-700 hover:border-[#1e4e79] hover:text-[#1e4e79] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-300'
         }`}
       >
         {on ? <Check className="h-3.5 w-3.5 shrink-0" /> : null}
@@ -120,8 +115,8 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
               </h2>
               <p className="mt-1 text-xs sm:text-[13px] text-slate-500 dark:text-slate-400">
                 {hi
-                  ? `${MAX_TARGET_EXAMS} तक चुनें। ये आपके होम पेज पर सबसे ऊपर दिखेंगी, अगले टेस्ट के साथ।`
-                  : `Pick up to ${MAX_TARGET_EXAMS}. They will sit at the top of your home page with your next test.`}
+                  ? 'जितनी चाहें उतनी चुनें। ये आपके होम पेज पर दिखेंगी, अगले टेस्ट के साथ।'
+                  : 'Pick as many as you like. They will show on your home page with your next test.'}
               </p>
             </div>
             <button type="button" onClick={dismiss} aria-label={hi ? 'बंद करें' : 'Close'} className="-mr-1 rounded-md p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200">
@@ -147,9 +142,9 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
           </label>
 
           {/* Chosen so far */}
-          <div className="mt-2.5 flex min-h-[28px] flex-wrap items-center gap-1.5">
+          <div className="mt-2.5 flex min-h-[28px] max-h-[84px] overflow-y-auto flex-wrap items-center gap-1.5">
             <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
-              {hi ? `चुनी गई ${selected.length}/${MAX_TARGET_EXAMS}` : `Chosen ${selected.length}/${MAX_TARGET_EXAMS}`}
+              {hi ? `चुनी गई ${selected.length}` : `Chosen ${selected.length}`}
             </span>
             {selected.map(id => {
               const e = byId.get(id);
@@ -162,7 +157,6 @@ export default function TargetExamPicker({ open, mode, onClose }: { open: boolea
                 </button>
               );
             })}
-            {full ? <span className="text-[11px] text-amber-600 dark:text-amber-400">{hi ? 'और जोड़ने के लिए एक हटाएं' : 'Remove one to add another'}</span> : null}
           </div>
         </div>
 

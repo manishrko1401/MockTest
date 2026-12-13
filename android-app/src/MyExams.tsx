@@ -10,7 +10,7 @@ import { useSession } from './session';
 import { useTheme } from './theme';
 import { Button, Card, LinkText, ProgressBar, SectionTitle } from './ui';
 import {
-  AttemptedTests, MAX_TARGET_EXAMS, TargetExamOption, TargetExamTest, attemptedTests, cleanTargetExamIds, findTargetExam,
+  AttemptedTests, TargetExamOption, TargetExamTest, attemptedTests, cleanTargetExamIds, findTargetExam,
   searchTargetExams, suggestTargetExams, targetExamGroups, targetExamProgress,
 } from './shared/targetExams';
 
@@ -72,7 +72,6 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
   const results = useMemo(() => searchTargetExams(groups, query), [groups, query]);
   const attempted = useMemo(() => attemptedTests(user?.testSessions), [user?.testSessions]);
   const suggested = useMemo(() => suggestTargetExams(catalog as any, attempted).map(id => byId.get(id)).filter(Boolean) as TargetExamOption[], [catalog, attempted, byId]);
-  const full = selected.length >= MAX_TARGET_EXAMS;
 
   const finish = async (ids: string[]) => {
     setSaving(true);
@@ -85,19 +84,18 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
   const dismiss = () => { if (!saving) (mode === 'first' ? finish([]) : onClose()); };
   const toggle = (id: string) => {
     setError('');
-    setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : s.length >= MAX_TARGET_EXAMS ? s : [...s, id]));
+    setSelected(s => (s.includes(id) ? s.filter(x => x !== id) : [...s, id]));
   };
   const name = (e: { name: string; nameHi?: string }) => (hi && e.nameHi ? e.nameHi : e.name);
   const catName = (e: { categoryName: string; categoryNameHi: string }) => (hi && e.categoryNameHi ? e.categoryNameHi : e.categoryName);
 
   const chip = (e: TargetExamOption, showCategory = false) => {
     const on = selected.includes(e.id);
-    const blocked = !on && full;
     return (
-      <Pressable key={e.id} onPress={() => toggle(e.id)} disabled={blocked} accessibilityRole="button" accessibilityState={{ selected: on, disabled: blocked }}
+      <Pressable key={e.id} onPress={() => toggle(e.id)} accessibilityRole="button" accessibilityState={{ selected: on }}
         style={({ pressed }) => ({
           flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', minHeight: 38, paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999,
-          backgroundColor: on ? t.primary : t.card, borderWidth: 1, borderColor: on ? t.primary : t.border, opacity: blocked ? 0.45 : pressed ? 0.8 : 1,
+          backgroundColor: on ? t.primary : t.card, borderWidth: 1, borderColor: on ? t.primary : t.border, opacity: pressed ? 0.8 : 1,
         })}>
         {on ? <Check size={15} color={t.primaryText} /> : null}
         <Text numberOfLines={1} style={{ flexShrink: 1, color: on ? t.primaryText : t.text, fontWeight: '700', fontSize: 13.5 }}>
@@ -124,7 +122,7 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.text, fontSize: 19, fontWeight: '900', letterSpacing: -0.2 }}>{hi ? 'आप किन परीक्षाओं की तैयारी कर रहे हैं?' : 'Which exams are you preparing for?'}</Text>
               <Text style={{ color: t.textSoft, fontSize: 13, marginTop: 4, lineHeight: 18 }}>
-                {hi ? `${MAX_TARGET_EXAMS} तक चुनें। ये होम पर सबसे ऊपर दिखेंगी, अगले टेस्ट के साथ।` : `Pick up to ${MAX_TARGET_EXAMS}. They will sit at the top of Home with your next test.`}
+                {hi ? 'जितनी चाहें उतनी चुनें। ये होम पर दिखेंगी, अगले टेस्ट के साथ।' : 'Pick as many as you like. They will show on Home with your next test.'}
               </Text>
             </View>
             <Pressable onPress={dismiss} hitSlop={10} accessibilityLabel={hi ? 'बंद करें' : 'Close'} style={{ padding: 4 }}><X size={22} color={t.textMuted} /></Pressable>
@@ -137,7 +135,7 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ gap: 6, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
             <Text style={{ color: t.textMuted, fontSize: 11.5, fontWeight: '800', letterSpacing: 0.4 }}>
-              {hi ? `चुनी गई ${selected.length}/${MAX_TARGET_EXAMS}` : `CHOSEN ${selected.length}/${MAX_TARGET_EXAMS}`}
+              {hi ? `चुनी गई ${selected.length}` : `CHOSEN ${selected.length}`}
             </Text>
             {selected.map(id => {
               const e = byId.get(id);
@@ -149,7 +147,6 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
                 </Pressable>
               ) : null;
             })}
-            {full ? <Text style={{ color: t.warning, fontSize: 12 }}>{hi ? 'और जोड़ने के लिए एक हटाएं' : 'Remove one to add another'}</Text> : null}
           </ScrollView>
         </View>
 
@@ -321,7 +318,7 @@ export function MyExamsSection({ style }: { style?: any }) {
             </Card>
           );
         })}
-        {cards.length < MAX_TARGET_EXAMS ? (
+        {cards.length ? (
           <Pressable onPress={() => setEditing(true)} accessibilityLabel={hi ? 'परीक्षा जोड़ें' : 'Add an exam'}
             style={({ pressed }) => ({ width: 120, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: t.border, alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.7 : 1 })}>
             <Plus size={22} color={t.textMuted} />

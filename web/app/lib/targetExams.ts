@@ -3,9 +3,10 @@
 // which exams can be picked, search, progress through an exam's tests and suggestions from history.
 //
 // Stored on the account as targetExams: null = never asked (the pop-up opens), [] = skipped,
-// otherwise up to MAX_TARGET_EXAMS exam ids (catalogue subCategory ids).
+// otherwise the chosen exam ids (catalogue subCategory ids), as many as the student likes.
 
-export const MAX_TARGET_EXAMS = 5;
+/** No limit for students; only a guard against junk requests (the catalogue has far fewer exams). */
+export const TARGET_EXAMS_SAFETY_CAP = 500;
 
 /** Exam ids are catalogue ids: letters, digits, _ and - only. */
 const ID_RE = /^[A-Za-z0-9_-]{1,120}$/;
@@ -16,7 +17,7 @@ export function cleanTargetExamIds(value: unknown): string[] {
   for (const v of value) {
     const id = typeof v === 'string' ? v.trim() : '';
     if (ID_RE.test(id) && !out.includes(id)) out.push(id);
-    if (out.length >= MAX_TARGET_EXAMS) break;
+    if (out.length >= TARGET_EXAMS_SAFETY_CAP) break;
   }
   return out;
 }

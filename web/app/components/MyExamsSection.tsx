@@ -34,6 +34,9 @@ export function useAttemptedTests(): AttemptedTests {
 
 const HIDE_PROMPT_KEY = 'mth_my_exams_prompt_hidden';
 
+/** Cards in the grid before "Show all" (the phone row scrolls sideways instead) */
+const GRID_PREVIEW = 6;
+
 /** Exam logo, else the category logo, else the first letter (some catalogue logos are dead links). */
 function ExamLogo({ urls, letter }: { urls: (string | undefined)[]; letter: string }) {
   const list = urls.filter(Boolean) as string[];
@@ -51,6 +54,7 @@ export default function MyExamsSection({ onEdit, compact = false }: { onEdit: ()
   const hi = language === 'hi';
   const attempted = useAttemptedTests();
   const [promptHidden, setPromptHidden] = useState(false);
+  const [showAll, setShowAll] = useState(false);
   useEffect(() => {
     try { setPromptHidden(localStorage.getItem(HIDE_PROMPT_KEY) === '1'); } catch { /* storage blocked */ }
   }, []);
@@ -116,13 +120,11 @@ export default function MyExamsSection({ onEdit, compact = false }: { onEdit: ()
       <div className="mb-2 flex items-center gap-2">
         <Target className="h-4 w-4 text-orange-500" />
         <h2 id="my-exams-title" className="text-sm font-bold text-slate-900 dark:text-slate-100">{hi ? 'मेरी परीक्षाएं' : 'My exams'}</h2>
-        <span className="text-[11px] font-medium text-slate-400">{cards.length}/5</span>
+        <span className="text-[11px] font-medium text-slate-400">{cards.length}</span>
         <div className="ml-auto flex items-center gap-1">
-          {cards.length < 5 ? (
-            <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#1e4e79] hover:bg-[#1e4e79]/5 dark:text-blue-400 dark:hover:bg-blue-500/10">
-              <Plus className="h-3.5 w-3.5" />{hi ? 'जोड़ें' : 'Add'}
-            </button>
-          ) : null}
+          <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#1e4e79] hover:bg-[#1e4e79]/5 dark:text-blue-400 dark:hover:bg-blue-500/10">
+            <Plus className="h-3.5 w-3.5" />{hi ? 'जोड़ें' : 'Add'}
+          </button>
           <button type="button" onClick={onEdit} className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-[#1e4e79] hover:bg-[#1e4e79]/5 dark:text-blue-400 dark:hover:bg-blue-500/10">
             <Pencil className="h-3.5 w-3.5" />{hi ? 'बदलें' : 'Change'}
           </button>
@@ -131,7 +133,7 @@ export default function MyExamsSection({ onEdit, compact = false }: { onEdit: ()
       <div className={compact
         ? '-mx-3 flex snap-x gap-2.5 overflow-x-auto px-3 pb-1 no-scrollbar'
         : 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 lg:gap-3'}>
-        {cards.map(({ category, exam, progress }) => {
+        {(compact || showAll ? cards : cards.slice(0, GRID_PREVIEW)).map(({ category, exam, progress }) => {
           const { total, done, resume, next } = progress;
           const pct = total ? Math.round((done / total) * 100) : 0;
           const seriesPath = buildTestSeriesPath(category.id, exam.id);
@@ -183,6 +185,12 @@ export default function MyExamsSection({ onEdit, compact = false }: { onEdit: ()
           );
         })}
       </div>
+      {!compact && cards.length > GRID_PREVIEW ? (
+        <button type="button" onClick={() => setShowAll(v => !v)}
+          className="mt-2.5 w-full rounded-md border border-slate-200 bg-white py-2 text-xs font-semibold text-[#1e4e79] hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-slate-800">
+          {showAll ? (hi ? 'कम दिखाएं' : 'Show less') : (hi ? `सभी ${cards.length} परीक्षाएं देखें` : `Show all ${cards.length} exams`)}
+        </button>
+      ) : null}
     </section>
   );
 }
