@@ -1,11 +1,11 @@
 {
-  "version": "2.2.3",
-  "versionCode": 114,
-  "releasedAt": "2026-11-27",
-  "key": "apps/android/MockTestHub_2.2.3.apk",
-  "file": "MockTestHub_2.2.3.apk",
-  "size": 45069050,
+  "version": "2.2.4",
+  "versionCode": 115,
+  "releasedAt": "2026-12-13",
+  "key": "apps/android/MockTestHub_2.2.4.apk",
+  "file": "MockTestHub_2.2.4.apk",
+  "size": 45093730,
   "minAndroid": "7.0",
-  "notes": "JEE numerical questions: type your answer on the new number keypad\nQuestions and options stay in their original order\nFixed a crash when adding a syllabus in Study Planner\nSmall fixes",
+  "notes": "My exams: pick the exams you are preparing for and see them at the top of Home and Tests\nSee how many tests you have done and start your next test in one tap\nChange your exams any time from Me\nSmall fixes",
   "minVersionCode": 0
 }
