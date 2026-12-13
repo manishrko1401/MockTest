@@ -1,11 +1,11 @@
 {
-  "version": "2.2.6",
-  "versionCode": 117,
+  "version": "2.2.7",
+  "versionCode": 118,
   "releasedAt": "2026-12-13",
-  "key": "apps/android/MockTestHub_2.2.6.apk",
-  "file": "MockTestHub_2.2.6.apk",
-  "size": 45097802,
+  "key": "apps/android/MockTestHub_2.2.7.apk",
+  "file": "MockTestHub_2.2.7.apk",
+  "size": 45095982,
   "minAndroid": "7.0",
-  "notes": "My exams: pick a category first, then tick its exams\nSelect all exams of a category in one tap",
+  "notes": "Your chosen exams now come first in the Tests categories\nMy exams button next to the categories to change them",
   "minVersionCode": 0
 }
