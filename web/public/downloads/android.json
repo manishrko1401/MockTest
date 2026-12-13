@@ -1,11 +1,11 @@
 {
-  "version": "2.2.4",
-  "versionCode": 115,
+  "version": "2.2.5",
+  "versionCode": 116,
   "releasedAt": "2026-12-13",
-  "key": "apps/android/MockTestHub_2.2.4.apk",
-  "file": "MockTestHub_2.2.4.apk",
-  "size": 45093730,
+  "key": "apps/android/MockTestHub_2.2.5.apk",
+  "file": "MockTestHub_2.2.5.apk",
+  "size": 45093402,
   "minAndroid": "7.0",
-  "notes": "My exams: pick the exams you are preparing for and see them at the top of Home and Tests\nSee how many tests you have done and start your next test in one tap\nChange your exams any time from Me\nSmall fixes",
+  "notes": "My exams: pick as many exams as you like\nSee your progress and start the next test from Home and Tests\nSmall fixes",
   "minVersionCode": 0
 }
