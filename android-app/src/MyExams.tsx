@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Check, CheckCircle2, ChevronRight, Clock, Pencil, PlayCircle, Plus, Search, Sparkles, Target, X } from 'lucide-react-native';
+import { ArrowLeft, Check, CheckCircle2, ChevronRight, Clock, Pencil, PlayCircle, Plus, Search, Sparkles, Target, X } from 'lucide-react-native';
 import { request } from './api';
 import { useData } from './data';
 import { useI18n } from './i18n';
@@ -10,7 +10,7 @@ import { useSession } from './session';
 import { useTheme } from './theme';
 import { Button, Card, LinkText, ProgressBar, SectionTitle } from './ui';
 import {
-  AttemptedTests, TargetExamOption, TargetExamTest, attemptedTests, cleanTargetExamIds, findTargetExam,
+  AttemptedTests, TargetExamGroup, TargetExamOption, TargetExamTest, attemptedTests, cleanTargetExamIds, findTargetExam,
   searchTargetExams, suggestTargetExams, targetExamGroups, targetExamProgress,
 } from './shared/targetExams';
 
@@ -67,9 +67,14 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
   const byId = useMemo(() => new Map(groups.flatMap(g => g.exams).map(e => [e.id, e])), [groups]);
   const [selected, setSelected] = useState<string[]>(() => (user?.targetExams || []).filter(id => byId.has(id)));
   const [query, setQuery] = useState('');
+  const [openCat, setOpenCat] = useState<string | null>(null); // two steps: categories, then that category's exams
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const scrollRef = useRef<ScrollView>(null);
   const results = useMemo(() => searchTargetExams(groups, query), [groups, query]);
+  const category = openCat ? groups.find(g => g.categoryId === openCat) || null : null;
+  const searching = !!query.trim();
+  useEffect(() => { scrollRef.current?.scrollTo({ y: 0, animated: false }); }, [openCat, searching]);
   const attempted = useMemo(() => attemptedTests(user?.testSessions), [user?.testSessions]);
   const suggested = useMemo(() => suggestTargetExams(catalog as any, attempted).map(id => byId.get(id)).filter(Boolean) as TargetExamOption[], [catalog, attempted, byId]);
 
@@ -89,29 +94,54 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
   const name = (e: { name: string; nameHi?: string }) => (hi && e.nameHi ? e.nameHi : e.name);
   const catName = (e: { categoryName: string; categoryNameHi: string }) => (hi && e.categoryNameHi ? e.categoryNameHi : e.categoryName);
 
-  const chip = (e: TargetExamOption, showCategory = false) => {
+  const chosenIn = (g: TargetExamGroup) => g.exams.filter(e => selected.includes(e.id)).length;
+  const testsIn = (g: TargetExamGroup) => g.exams.reduce((a, e) => a + e.testCount, 0);
+  const testsLabel = (n: number) => (hi ? `${n} टेस्ट` : `${n} ${n === 1 ? 'test' : 'tests'}`);
+  const examsLabel = (n: number) => (hi ? `${n} परीक्षाएं` : `${n} ${n === 1 ? 'exam' : 'exams'}`);
+  // Hardware back steps back: search → category → close
+  const back = () => {
+    if (query) setQuery('');
+    else if (openCat) setOpenCat(null);
+    else dismiss();
+  };
+  const allOn = category ? category.exams.every(e => selected.includes(e.id)) : false;
+  const toggleAll = (g: TargetExamGroup) => {
+    setError('');
+    const ids = g.exams.map(e => e.id);
+    setSelected(s => (allOn ? s.filter(id => !ids.includes(id)) : [...s, ...ids.filter(id => !s.includes(id))]));
+  };
+
+  // One exam as a tickable row
+  const examRow = (e: TargetExamOption, showCategory = false) => {
     const on = selected.includes(e.id);
     return (
-      <Pressable key={e.id} onPress={() => toggle(e.id)} accessibilityRole="button" accessibilityState={{ selected: on }}
+      <Pressable key={e.id} onPress={() => toggle(e.id)} accessibilityRole="checkbox" accessibilityState={{ checked: on }}
         style={({ pressed }) => ({
-          flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', minHeight: 38, paddingHorizontal: 13, paddingVertical: 7, borderRadius: 999,
-          backgroundColor: on ? t.primary : t.card, borderWidth: 1, borderColor: on ? t.primary : t.border, opacity: pressed ? 0.8 : 1,
+          flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 12, paddingVertical: 11, borderRadius: 14,
+          backgroundColor: on ? t.primarySoft : t.card, borderWidth: on ? 1.5 : 1, borderColor: on ? t.primary : t.border, opacity: pressed ? 0.85 : 1,
         })}>
-        {on ? <Check size={15} color={t.primaryText} /> : null}
-        <Text numberOfLines={1} style={{ flexShrink: 1, color: on ? t.primaryText : t.text, fontWeight: '700', fontSize: 13.5 }}>
-          {name(e)}{showCategory ? <Text style={{ fontWeight: '500', color: on ? t.primaryText : t.textMuted }}>{`  ·  ${catName(e)}`}</Text> : null}
-        </Text>
-        {e.testCount > 0 ? (
-          <View style={{ borderRadius: 999, paddingHorizontal: 6, paddingVertical: 1, backgroundColor: on ? 'rgba(255,255,255,0.22)' : t.cardAlt }}>
-            <Text style={{ fontSize: 11, fontWeight: '800', color: on ? t.primaryText : t.textSoft }}>{e.testCount}</Text>
-          </View>
-        ) : <Text style={{ fontSize: 11, fontWeight: '800', color: on ? t.primaryText : t.accent }}>{hi ? 'जल्द' : 'Soon'}</Text>}
+        <ExamLogo key={e.logoUrl} urls={[e.logoUrl]} letter={(e.name.trim()[0] || '?').toUpperCase()} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text numberOfLines={2} style={{ color: t.text, fontWeight: '800', fontSize: 14.5 }}>{name(e)}</Text>
+          <Text numberOfLines={1} style={{ marginTop: 2, fontSize: 12, color: t.textSoft }}>
+            {e.testCount > 0
+              ? testsLabel(e.testCount)
+              : <Text style={{ color: t.accent, fontWeight: '800' }}>{hi ? 'टेस्ट जल्द आएंगे' : 'Tests coming soon'}</Text>}
+            {showCategory ? `  ·  ${catName(e)}` : ''}
+          </Text>
+        </View>
+        <View style={{
+          width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center',
+          borderWidth: 2, borderColor: on ? t.primary : t.border, backgroundColor: on ? t.primary : 'transparent',
+        }}>
+          {on ? <Check size={15} color={t.primaryText} strokeWidth={3} /> : null}
+        </View>
       </Pressable>
     );
   };
 
   return (
-    <Modal visible animationType="slide" onRequestClose={dismiss} statusBarTranslucent>
+    <Modal visible animationType="slide" onRequestClose={back} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: t.bg, paddingTop: insets.top }}>
         {/* Header */}
         <View style={{ paddingHorizontal: 18, paddingTop: 14, paddingBottom: 12, backgroundColor: t.card, borderBottomWidth: 1, borderBottomColor: t.border }}>
@@ -122,20 +152,20 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
             <View style={{ flex: 1 }}>
               <Text style={{ color: t.text, fontSize: 19, fontWeight: '900', letterSpacing: -0.2 }}>{hi ? 'आप किन परीक्षाओं की तैयारी कर रहे हैं?' : 'Which exams are you preparing for?'}</Text>
               <Text style={{ color: t.textSoft, fontSize: 13, marginTop: 4, lineHeight: 18 }}>
-                {hi ? 'जितनी चाहें उतनी चुनें। ये होम पर दिखेंगी, अगले टेस्ट के साथ।' : 'Pick as many as you like. They will show on Home with your next test.'}
+                {hi ? 'पहले एक कैटेगरी चुनें, फिर उसकी परीक्षाएं। जितनी चाहें उतनी चुनें।' : 'Choose a category, then tick your exams. Pick as many as you like.'}
               </Text>
             </View>
             <Pressable onPress={dismiss} hitSlop={10} accessibilityLabel={hi ? 'बंद करें' : 'Close'} style={{ padding: 4 }}><X size={22} color={t.textMuted} /></Pressable>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, backgroundColor: t.cardAlt, borderRadius: 12, paddingHorizontal: 12, height: 46 }}>
             <Search size={18} color={t.textMuted} />
-            <TextInput value={query} onChangeText={setQuery} placeholder={hi ? 'खोजें, जैसे SSC CGL, NTPC, JEE' : 'Search, e.g. SSC CGL, NTPC, JEE'} placeholderTextColor={t.textMuted}
+            <TextInput value={query} onChangeText={setQuery} placeholder={hi ? 'सीधे खोजें, जैसे SSC CGL, NTPC, JEE' : 'Or search, e.g. SSC CGL, NTPC, JEE'} placeholderTextColor={t.textMuted}
               returnKeyType="search" style={{ flex: 1, color: t.text, fontSize: 15, height: 46 }} />
             {query ? <Pressable onPress={() => setQuery('')} hitSlop={10} accessibilityLabel={hi ? 'खोज साफ़ करें' : 'Clear search'}><X size={18} color={t.textMuted} /></Pressable> : null}
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ gap: 6, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
+          {selected.length ? <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginTop: 10 }} contentContainerStyle={{ gap: 6, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
             <Text style={{ color: t.textMuted, fontSize: 11.5, fontWeight: '800', letterSpacing: 0.4 }}>
-              {hi ? `चुनी गई ${selected.length}` : `CHOSEN ${selected.length}`}
+              {hi ? `चुनी गई (${selected.length})` : `CHOSEN (${selected.length})`}
             </Text>
             {selected.map(id => {
               const e = byId.get(id);
@@ -147,36 +177,85 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
                 </Pressable>
               ) : null;
             })}
-          </ScrollView>
+          </ScrollView> : null}
         </View>
 
-        {/* Exams */}
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 18, paddingBottom: 24, gap: 20 }} keyboardShouldPersistTaps="handled">
-          {query.trim() ? (
-            results.length
-              ? <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{results.slice(0, 40).map(e => chip(e, true))}</View>
-              : <Text style={{ color: t.textSoft, textAlign: 'center', paddingVertical: 30 }}>{hi ? 'कोई परीक्षा नहीं मिली। दूसरा नाम लिखकर देखें।' : 'No exam found. Try another name.'}</Text>
+        {/* Body: search results, one category's exams, or the category grid */}
+        <ScrollView ref={scrollRef} style={{ flex: 1 }} contentContainerStyle={{ padding: 16, paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
+          {searching ? (
+            results.length ? (
+              <View style={{ gap: 8 }}>
+                <Text style={{ color: t.textSoft, fontWeight: '700', fontSize: 12.5 }}>
+                  {hi ? `${results.length} परीक्षाएं मिलीं` : `${results.length} ${results.length === 1 ? 'exam' : 'exams'} found`}
+                </Text>
+                {results.slice(0, 40).map(e => examRow(e, true))}
+              </View>
+            ) : <Text style={{ color: t.textSoft, textAlign: 'center', paddingVertical: 30 }}>{hi ? 'कोई परीक्षा नहीं मिली। दूसरा नाम लिखकर देखें।' : 'No exam found. Try another name.'}</Text>
+          ) : category ? (
+            <View style={{ gap: 8 }}>
+              <Pressable onPress={() => setOpenCat(null)} hitSlop={8} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 4, marginBottom: 4 }}>
+                <ArrowLeft size={18} color={t.primary} />
+                <Text style={{ color: t.primary, fontWeight: '800', fontSize: 14 }}>{hi ? 'सभी कैटेगरी' : 'All categories'}</Text>
+              </Pressable>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 14, backgroundColor: t.cardAlt, marginBottom: 4 }}>
+                <ExamLogo key={category.logoUrl} urls={[category.logoUrl]} letter={(category.categoryName.trim()[0] || '?').toUpperCase()} />
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text numberOfLines={2} style={{ color: t.text, fontWeight: '900', fontSize: 16 }}>{catName(category)}</Text>
+                  <Text style={{ color: t.textSoft, fontSize: 12.5, marginTop: 2 }}>
+                    {`${examsLabel(category.exams.length)} · ${chosenIn(category)} ${hi ? 'चुनी गई' : 'chosen'}`}
+                  </Text>
+                </View>
+                {category.exams.length > 1 ? (
+                  <Pressable onPress={() => toggleAll(category)} hitSlop={6}
+                    style={({ pressed }) => ({ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, borderWidth: 1, borderColor: t.border, backgroundColor: t.card, opacity: pressed ? 0.8 : 1 })}>
+                    <Text style={{ color: t.text, fontWeight: '800', fontSize: 12.5 }}>{allOn ? (hi ? 'सब हटाएं' : 'Clear all') : (hi ? 'सब चुनें' : 'Select all')}</Text>
+                  </Pressable>
+                ) : null}
+              </View>
+              {category.exams.map(e => examRow(e))}
+            </View>
           ) : (
-            <>
+            <View style={{ gap: 20 }}>
               {suggested.length ? (
-                <View>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 9 }}>
+                <View style={{ gap: 8 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                     <Sparkles size={15} color={t.accent} />
                     <Text style={{ color: t.text, fontWeight: '800', fontSize: 13.5 }}>{hi ? 'आपके दिए टेस्ट के आधार पर' : 'Based on the tests you took'}</Text>
                   </View>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{suggested.map(e => chip(e, true))}</View>
+                  {suggested.map(e => examRow(e, true))}
                 </View>
               ) : null}
-              {groups.map(g => (
-                <View key={g.categoryId}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 9 }}>
-                    {g.logoUrl ? <Image source={{ uri: g.logoUrl }} style={{ width: 22, height: 22, borderRadius: 5, backgroundColor: '#fff' }} resizeMode="contain" /> : null}
-                    <Text style={{ color: t.text, fontWeight: '800', fontSize: 13.5, flexShrink: 1 }}>{catName(g)}</Text>
-                  </View>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>{g.exams.map(e => chip(e))}</View>
+              <View>
+                <Text style={{ color: t.textMuted, fontWeight: '800', fontSize: 12, letterSpacing: 0.5, marginBottom: 10 }}>{hi ? 'कैटेगरी चुनें' : 'CHOOSE A CATEGORY'}</Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+                  {groups.map(g => {
+                    const n = chosenIn(g);
+                    const tests = testsIn(g);
+                    return (
+                      <Pressable key={g.categoryId} onPress={() => { setQuery(''); setOpenCat(g.categoryId); }} accessibilityRole="button"
+                        style={({ pressed }) => ({
+                          width: '48.5%', minHeight: 128, padding: 12, borderRadius: 14, gap: 8,
+                          backgroundColor: n ? t.primarySoft : t.card, borderWidth: n ? 1.5 : 1, borderColor: n ? t.primary : t.border, opacity: pressed ? 0.85 : 1,
+                        })}>
+                        <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
+                          <ExamLogo key={g.logoUrl} urls={[g.logoUrl]} letter={(g.categoryName.trim()[0] || '?').toUpperCase()} />
+                          {n ? (
+                            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: t.primary, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 3 }}>
+                              <Check size={12} color={t.primaryText} strokeWidth={3} />
+                              <Text style={{ color: t.primaryText, fontWeight: '900', fontSize: 11.5 }}>{n}</Text>
+                            </View>
+                          ) : <ChevronRight size={18} color={t.textMuted} />}
+                        </View>
+                        <Text numberOfLines={2} style={{ color: t.text, fontWeight: '800', fontSize: 14, lineHeight: 18 }}>{catName(g)}</Text>
+                        <Text numberOfLines={1} style={{ color: t.textSoft, fontSize: 11.5, marginTop: 'auto' }}>
+                          {examsLabel(g.exams.length)}{tests ? ` · ${testsLabel(tests)}` : ''}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
                 </View>
-              ))}
-            </>
+              </View>
+            </View>
           )}
         </ScrollView>
 
@@ -184,9 +263,16 @@ export function TargetExamPicker({ mode, onClose }: { mode: 'first' | 'edit'; on
         <View style={{ paddingHorizontal: 18, paddingTop: 10, paddingBottom: 12 + insets.bottom, backgroundColor: t.card, borderTopWidth: 1, borderTopColor: t.border }}>
           {error ? <Text style={{ color: t.danger, fontWeight: '600', fontSize: 13, marginBottom: 8 }}>{error}</Text> : null}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Pressable onPress={dismiss} disabled={saving} style={{ paddingHorizontal: 12, height: 50, justifyContent: 'center' }}>
-              <Text style={{ color: t.textSoft, fontWeight: '800', fontSize: 15 }}>{mode === 'first' ? (hi ? 'अभी नहीं' : 'Skip for now') : (hi ? 'रद्द करें' : 'Cancel')}</Text>
-            </Pressable>
+            {category && !searching ? (
+              <Pressable onPress={() => setOpenCat(null)} disabled={saving} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, height: 50 }}>
+                <ArrowLeft size={18} color={t.textSoft} />
+                <Text style={{ color: t.textSoft, fontWeight: '800', fontSize: 15 }}>{hi ? 'वापस' : 'Back'}</Text>
+              </Pressable>
+            ) : (
+              <Pressable onPress={dismiss} disabled={saving} style={{ paddingHorizontal: 12, height: 50, justifyContent: 'center' }}>
+                <Text style={{ color: t.textSoft, fontWeight: '800', fontSize: 15 }}>{mode === 'first' ? (hi ? 'अभी नहीं' : 'Skip for now') : (hi ? 'रद्द करें' : 'Cancel')}</Text>
+              </Pressable>
+            )}
             <Button
               style={{ flex: 1 }}
               loading={saving}
