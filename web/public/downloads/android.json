@@ -1,11 +1,11 @@
 {
-  "version": "2.2.5",
-  "versionCode": 116,
+  "version": "2.2.6",
+  "versionCode": 117,
   "releasedAt": "2026-12-13",
-  "key": "apps/android/MockTestHub_2.2.5.apk",
-  "file": "MockTestHub_2.2.5.apk",
-  "size": 45093402,
+  "key": "apps/android/MockTestHub_2.2.6.apk",
+  "file": "MockTestHub_2.2.6.apk",
+  "size": 45097802,
   "minAndroid": "7.0",
-  "notes": "My exams: pick as many exams as you like\nSee your progress and start the next test from Home and Tests\nSmall fixes",
+  "notes": "My exams: pick a category first, then tick its exams\nSelect all exams of a category in one tap",
   "minVersionCode": 0
 }
