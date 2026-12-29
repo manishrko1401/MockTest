@@ -5,7 +5,7 @@
  * Backspace: ENABLED.
  * Retype: Single Pass (Disabled).
  *
- * Matching TypingMitra CCRAS LDC UDC rules:
+ * Matching official CCRAS LDC UDC rules:
  * - All errors (additions, omissions, spelling/substitutions, repetitions, incomplete words)
  *   are counted as 1 full error each.
  * - Prefix-only comparison (unreached tail of passage is not counted as omission).

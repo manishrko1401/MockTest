@@ -2,7 +2,7 @@
  * UPSSSC Junior Assistant Typing (English section)
  * --------------------------------------------------------------------------
  * 5 minutes · English 30 WPM · Hindi 25 WPM (see upsssc-ja-hindi).
- * Evaluation Rules (Typing Mitra standard):
+ * Evaluation Rules:
  * - Total Errors = Full Errors + (Half Errors / 2)
  * - Ignorable Errors: First 5 errors
  * - Penalty words = max(0, (Total Errors - Ignorable Errors) * 5)

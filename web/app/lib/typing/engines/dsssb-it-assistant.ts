@@ -5,7 +5,7 @@
  * Backspace: ENABLED.
  * Retype: Single Pass (Disabled).
  *
- * Matching TypingMitra DSSSB Computer Lab (IT Assistant) rules:
+ * Matching official DSSSB Computer Lab (IT Assistant) rules:
  * - All errors (additions, omissions, spelling/substitutions, capitalization, spacing, punctuation)
  *   are counted as 1 full error each.
  * - Prefix-only comparison (unreached tail of passage is not counted as omission).

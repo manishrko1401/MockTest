@@ -6,7 +6,7 @@
  *   Net Words = Words Typed − Total Errors
  *   Marks     = min(20, Net Words / 400 × 20)
  *   Qualify   = Marks ≥ 10  AND  Net WPM ≥ 40
- * Sources: Bombay HC Clerk recruitment; typingmitra.
+ * Sources: Bombay HC Clerk recruitment.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';
@@ -28,7 +28,7 @@ const MAX_MARKS = 20;
 const MIN_MARKS = 10;
 
 export function evaluate(input: EngineInput): EngineResult {
-  // TypingMitra counts all errors as full errors (Additions, Omissions, Spelling, Spacing, Caps, Punctuation)
+  //Counts all errors as full errors (Additions, Omissions, Spelling, Spacing, Caps, Punctuation)
   const a = analyse(config, input, { countUnreachedAsOmission: true, allErrorsFull: true });
   const { core, errors, qualifyingSpeed } = a;
 
@@ -36,7 +36,7 @@ export function evaluate(input: EngineInput): EngineResult {
   const netWords = round2(Math.max(0, core.wordsTyped - totalErrors));
   const netWpm = round2(netWords / core.timeMinutes);
 
-  // Official Bombay High Court / TypingMitra formula:
+  // Official Bombay High Court formula:
   // 0.25 marks deducted per mistake (1 mark per 4 mistakes), Max 20 Marks, Min 10 to qualify
   const penaltyMarks = round2(totalErrors * 0.25);
   const marks = round2(Math.max(0, MAX_MARKS - penaltyMarks));

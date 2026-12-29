@@ -5,7 +5,7 @@
  * 10,500 KDPH (English) / 9,000 KDPH (Hindi).
  * Backspace: ENABLED (Unrestricted).
  *
- * Matching TypingMitra CBSE JSA rules:
+ * Matching official CBSE JSA rules:
  * - All errors (additions, omissions, substitutions, capitalization, spacing, punctuation)
  *   are counted as 1 full error each.
  * - Prefix-only comparison (unreached tail of passage is not counted as omission).

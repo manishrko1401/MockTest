@@ -142,7 +142,7 @@ export default function TCSiONTypingTerminalPage() {
     setTextSize(22);
   };
 
-  // Typing Mitra replica: Sound effects & Fullscreen & Paper Mode
+  // Sound effects, fullscreen, and paper mode
   const [soundEnabled, setSoundEnabled] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
   const [isPaperMode, setIsPaperMode] = useState<boolean>(false);
@@ -1262,7 +1262,7 @@ export default function TCSiONTypingTerminalPage() {
   }
 
   // ----------------------------------------------------
-  // RESULT SCREEN (PHASE 4) - TYPINGMITRA EXACT REPLICA
+  // RESULT SCREEN (PHASE 4)
   // ----------------------------------------------------
   if (phase === 'RESULT' && result) {
     const catConfig = result.categoryConfig || detectExamCategory(test);
@@ -1768,7 +1768,7 @@ export default function TCSiONTypingTerminalPage() {
             </div>
           </section>
 
-          {/* RTI 5% Rule Toggle for DSSSB JSA only (TypingMitra does not show on IT Assistant or Stenographer) */}
+          {/* RTI 5% Rule Toggle for DSSSB JSA only (hidden on IT Assistant and Stenographer) */}
           {isDsssbJsa && !isDsssbItAssistant && !isDsssbSteno && (
             <div className="bg-white px-4 py-3 border border-[#cfd6de] flex items-center justify-between gap-4">
               <div className="flex items-center gap-2 text-slate-800 font-bold text-xs sm:text-sm">
@@ -1791,7 +1791,7 @@ export default function TCSiONTypingTerminalPage() {
             </div>
           )}
 
-          {/* RSSB LDC Purple Marks Banner (Exact Replica of TypingMitra) */}
+          {/* RSSB LDC Purple Marks Banner (Official Exam Format) */}
           {isRssbLdc && (() => {
             const rssbMarks = catEval.marksObtained ?? 0;
             const rssbWordsTyped = result.alignedTypedWords ? result.alignedTypedWords.length : Math.round(result.totalWordsTyped);
@@ -4626,7 +4626,7 @@ export default function TCSiONTypingTerminalPage() {
           </div>
           </section>
 
-          {/* Dedicated Qualification Card for AIIMS CRE (Matching TypingMitra) */}
+          {/* Dedicated Qualification Card for AIIMS CRE (Official Format) */}
           {isAiims && (
             <div className="flex justify-start">
               <div className={`p-4 w-full sm:w-64 flex flex-col justify-between space-y-2 text-white ${
@@ -4646,7 +4646,7 @@ export default function TCSiONTypingTerminalPage() {
             </div>
           )}
 
-          {/* Dedicated Qualification Card for SSC Exams (Others) (Matching TypingMitra) */}
+          {/* Dedicated Qualification Card for SSC Exams (Others) (Official Format) */}
           {isSscExam && (
             <div className="flex justify-start">
               <div className={`p-4 w-full sm:w-64 flex flex-col justify-between space-y-2 text-white ${
@@ -4875,7 +4875,7 @@ export default function TCSiONTypingTerminalPage() {
             </div>
           )}
 
-          {/* ── SPMCIL OFFICIAL EVALUATION PANEL (Matching TypingMitra result25.php) ── */}
+          {/* ── SPMCIL OFFICIAL EVALUATION PANEL (Official Format) ── */}
           {isSpmcil && (
             <div className="bg-white p-5 border border-[#cfd6de] space-y-3">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
@@ -4883,7 +4883,7 @@ export default function TCSiONTypingTerminalPage() {
                   
                   <span>SPMCIL Official Evaluation Scheme (5% / 7% Error Allowance)</span>
                 </div>
-                {/* Category Selection Toggle matching TypingMitra result25.php */}
+                {/* Category Selection Toggle per official exam rules */}
                 <div className="flex items-center gap-2 bg-slate-100 p-1 rounded-lg">
                   <span className="text-[10px] font-bold text-slate-500 px-1">Category:</span>
                   <button
@@ -5039,7 +5039,7 @@ export default function TCSiONTypingTerminalPage() {
             </div>
           )}
 
-          {/* ── CHANDIGARH ADMIN OFFICIAL EVALUATION PANEL (Matching TypingMitra result19.php) ── */}
+          {/* ── CHANDIGARH ADMIN OFFICIAL EVALUATION PANEL (Official Format) ── */}
           {isChandigarhAdmin && (
             <div className="bg-white p-5 border border-[#cfd6de] space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-slate-800">
@@ -5099,7 +5099,7 @@ export default function TCSiONTypingTerminalPage() {
             </div>
           )}
 
-          {/* ── PUNJAB & HARYANA HIGH COURT OFFICIAL EVALUATION PANEL (Matching TypingMitra result21.php) ── */}
+          {/* ── PUNJAB & HARYANA HIGH COURT OFFICIAL EVALUATION PANEL (Official Format) ── */}
           {isPunjabHaryanaHc && (
             <div className="bg-white p-5 border border-[#cfd6de] space-y-3">
               <div className="flex items-center justify-between text-xs font-bold text-slate-800">
