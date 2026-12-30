@@ -4,7 +4,7 @@
  * --------------------------------------------------------------------------
  * 15 minutes · target 1,000 key depressions (~4,000 KDPH, ~13–15 net WPM).
  * Qualifying only. Needs ≥ 1,000 key depressions AND ≥ 85% accuracy.
- * Sources: Delhi Police AWO/TPO notification; typingmitra.
+ * Sources: Delhi Police AWO/TPO notification.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';

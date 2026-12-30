@@ -13,8 +13,8 @@
  * Total Errors = Full × 1 + Half × 0.5
  *
  * Every un-typed passage word counts (omission = full, stray "."/"," = half),
- * matching the real exam and TypingMitra.
- * Sources: SSC CHSL Tier-II notification; typingmitra.in/blog; sscadda.
+ * matching the real exam.
+ * Sources: SSC CHSL Tier-II notification; sscadda.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';

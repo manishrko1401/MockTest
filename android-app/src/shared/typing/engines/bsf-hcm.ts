@@ -5,7 +5,7 @@
  * 10 minutes · English 35 WPM (10,500 KDPH) · Hindi 30 WPM (9,000 KDPH).
  * 5% error tolerance; beyond that, a 10-word penalty per excess mistake.
  *   Net WPM = (Words Typed − max(0, Total Errors − 5%×Words) × 10) / min
- * Sources: BSF HC(M)/ASI/Havildar notification; typingmitra.
+ * Sources: BSF HC(M)/ASI/Havildar notification.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';

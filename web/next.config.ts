@@ -34,10 +34,6 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
-        source: '/exams.php',
-        destination: '/typing-test',
-      },
-      {
         source: '/exams',
         destination: '/typing-test',
       },

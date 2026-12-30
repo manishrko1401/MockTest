@@ -7,7 +7,7 @@
  * Total Errors = Full Errors + (Half Errors / 2).
  * Actual Errors = max(0, Total Errors - Ignorable Errors).
  * Net WPM = Gross WPM - Actual Errors.
- * Sources: CSIR JSA typing test guidelines; typingmitra.
+ * Sources: CSIR JSA typing test guidelines.
  */
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';
 import { analyse, finalize } from '../core';

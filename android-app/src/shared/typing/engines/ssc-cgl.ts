@@ -3,7 +3,7 @@
  * SSC CGL Typing Test
  * --------------------------------------------------------------------------
  * 15 minutes · ~2000 keystrokes.
- * Evaluated matching TypingMitra and SSC guidelines:
+ * Evaluated as per SSC guidelines:
  *   - Net Speed = (Words Typed − Total Errors) / Time(min)   [Words = KS / 5]
  *   - Error %   = Min(100, (Total Errors / (Total Keystrokes in Passage / 5) × 100))
  *   - Accuracy  = (Net WPM / Gross WPM) × 100
@@ -11,7 +11,7 @@
  *   - Qualification: Error % ≤ 7% (UR) or ≤ 10% (Others)
  *
  * Every un-typed passage word counts as omission (Full Error),
- * matching real SSC exam evaluation and TypingMitra.
+ * matching real SSC exam evaluation.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';

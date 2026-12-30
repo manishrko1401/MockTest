@@ -38,7 +38,7 @@ export function evaluate(input: EngineInput): EngineResult {
     ? (input.typedText || '').trim().split(/\s+/).filter(Boolean).length
     : 0;
 
-  // All errors treated as full errors on TypingMitra
+  // All errors treated as full errors
   const totalMistakes = errors.fullErrors + errors.halfErrors;
 
   // Correct words and marks

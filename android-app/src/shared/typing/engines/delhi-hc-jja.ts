@@ -4,7 +4,7 @@
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM · 5 keystrokes = 1 word.
  *
- * Matching TypingMitra DHC JJA (test7.php -> result17.php):
+ * Matching official DHC JJA rules:
  * - All errors count as Full Errors (1 error each).
  * - Prefix-only comparison: Unreached tail of passage is NOT counted as omission.
  * - Words Typed = Keystrokes Typed / 5.
@@ -48,7 +48,7 @@ export function evaluate(input: EngineInput): EngineResult {
   const a = analyse(config, input, { prefixMatchOnly: true, countUnreachedAsOmission: false });
   const { core, errors, qualifyingSpeed } = a;
 
-  // In DHC JJA on TypingMitra, all errors are counted as full errors
+  // In DHC JJA, all errors are counted as full errors
   const totalErrors = errors.fullErrors + errors.halfErrors;
   const wordsTyped = core.wordsTyped; // Keystrokes / 5
 

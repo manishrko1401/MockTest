@@ -5,7 +5,7 @@
  * 15 minutes · English 30 WPM · Hindi 25 WPM · minimum 85% accuracy is
  * MANDATORY. Both language sections must be cleared.
  *
- * Matching TypingMitra UP Police CO rules:
+ * Matching official UP Police CO rules:
  * - Total Words Available in Passage: Words separated by space in the original passage
  * - Total Words Typed: Words separated by space in typed text
  * - Total Errors: Full Errors + Half Errors / 2

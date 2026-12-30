@@ -5,7 +5,7 @@
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * Backspace: allowed. Retyping: allowed.
  *
- * Matching TypingMitra KVS JSA rules:
+ * Matching official KVS JSA rules:
  * - All errors (additions, omissions, substitutions, capitalization, spacing, punctuation)
  *   are counted as 1 full error each.
  * - Prefix-only comparison (unreached tail of passage is not counted as omission).

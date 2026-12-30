@@ -9,7 +9,7 @@
  * 1 WPM — there is NO half-mistake concession here.
  *   Actual Speed = Gross WPM − Mistake Count
  *   Marks        = speed band (see table). 0 marks below the minimum speed.
- * Sources: SSC Delhi Police HCM notification; oliveboard; typingmitra.
+ * Sources: SSC Delhi Police HCM notification; oliveboard.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';

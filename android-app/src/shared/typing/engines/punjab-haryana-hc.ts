@@ -5,7 +5,7 @@
  * 10 minutes · English 30 WPM / Hindi 25 WPM.
  * Strictly qualifying in nature (SSSC software standard).
  *
- * Scoring Rules (TypingMitra result21.php):
+ * Scoring Rules:
  *   - All errors count as Full Errors (Half Errors = 0).
  *   - Words Typed = Keystrokes / 5
  *   - Gross WPM   = Words Typed / Time (min)

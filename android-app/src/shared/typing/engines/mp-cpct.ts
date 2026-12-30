@@ -6,7 +6,7 @@
  * Backspace: ENABLED.
  * Retype: Single Pass (Disabled).
  *
- * Matching TypingMitra MP CPCT rules:
+ * Matching official MP CPCT rules:
  * - All errors (additions, omissions, spelling/substitutions, capitalization, spacing, punctuation)
  *   are counted as 1 full error each.
  * - Prefix-only comparison (unreached tail of passage is not counted as omission).
@@ -59,7 +59,7 @@ export function evaluate(input: EngineInput): EngineResult {
   const a = analyse(config, input, { prefixMatchOnly: true, countUnreachedAsOmission: false });
   const { core, errors, qualifyingSpeed } = a;
 
-  // In TypingMitra MP CPCT, all errors count as 1 full error, 1-word deduction
+  // In MP CPCT, all errors count as 1 full error, 1-word deduction
   const totalErrors = errors.fullErrors + errors.halfErrors;
   const wordsTyped = core.wordsTyped;
   const netWords = round2(Math.max(0, wordsTyped - totalErrors));

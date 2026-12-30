@@ -3,7 +3,7 @@
  * RRB NTPC Computer-Based Typing Skill Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 30 WPM · Hindi 25 WPM.
- * Repetition Allowed. Evaluated matching TypingMitra:
+ * Repetition Allowed. Evaluated as per official rules:
  *
  *   Words Typed        = Keystrokes / 5
  *   Total Errors       = Full Errors + Half Errors / 2

@@ -6,7 +6,7 @@
  * Backspace: ENABLED.
  * Retype: Single Pass (Disabled).
  *
- * Matching TypingMitra DDA Stenographer rules:
+ * Matching official DDA Stenographer rules:
  * - All errors (additions, omissions, spelling/substitutions, repetitions, incomplete words, spacing, capitalization, punctuation)
  *   are counted as 1 full error each. (In DDA / DSSSB all errors are counted as full error).
  * - Prefix-only comparison: Unreached tail of passage is NOT counted as omission.

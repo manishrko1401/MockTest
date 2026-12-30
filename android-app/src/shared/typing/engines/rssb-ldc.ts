@@ -7,7 +7,7 @@
  *   Hindi   : 400-word passage · 0.0625 marks per correct word (max 25)
  *   Qualify : marks ≥ 9  (36%).
  *
- * Typing Mitra RSSB LDC rules:
+ * RSSB LDC rules:
  * - Words Typed: Actual space-separated words typed in text (words count).
  * - Errors: Additions, substitutions/spelling, repetitions, incomplete words count as full error.
  * - Half errors = 0.
@@ -48,7 +48,7 @@ export function evaluate(input: EngineInput): EngineResult {
   const typedTokens = tokenizeWords(input.typedText);
   const wordsTyped = typedTokens.length;
 
-  // In Typing Mitra RSSB LDC, omissions are NOT counted in total errors
+  // In RSSB LDC, omissions are NOT counted in total errors
   // Full errors = additions + substitutions/spelling + repetitions + incomplete words
   const fullErrors = (errors.extraWords || 0) + (errors.substitutions || 0) + (errors.repetitions || 0) + (errors.incompleteWords || 0);
   const halfErrors = 0;

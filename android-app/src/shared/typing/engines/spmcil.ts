@@ -4,14 +4,14 @@
  * --------------------------------------------------------------------------
  * 10 minutes · Junior Office Assistant: net 40 WPM English / 30 WPM Hindi.
  * Permissible error allowance: 5% for UR, 7% for reserved categories.
- * Direct deduction formula (TypingMitra result25.php parity):
+ * Direct deduction formula:
  *   - Total Words Typed = Keystrokes Typed / 5
  *   - Error Allowed = Words Typed * marginPct (5% UR / 7% Reserved)
  *   - Actual Error = max(0, Total Errors - Error Allowed)
  *   - Net Words = max(0, Words Typed - Actual Error)
  *   - Net Speed = Net Words / Time (min)
  *   - Accuracy = (Net Speed / Gross Speed) * 100
- * Sources: SPMCIL recruitment; typingmitra result25.php.
+ * Sources: SPMCIL recruitment.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';
@@ -35,7 +35,7 @@ export function evaluate(input: EngineInput): EngineResult {
   const cat = (input.userCategoryChoice || 'UR').toUpperCase();
   const marginPct = cat === 'UR' || cat === 'EWS' ? 0.05 : 0.07;
 
-  // Direct deduction formula matching TypingMitra result25.php
+  // Direct deduction formula used for SPMCIL
   const permissible = round2(core.wordsTyped * marginPct);
   const actualError = round2(Math.max(0, errors.totalErrors - permissible));
   const netWords = round2(Math.max(0, core.wordsTyped - actualError));

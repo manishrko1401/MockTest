@@ -5,7 +5,7 @@
  * 10 minutes · English 30 WPM / Hindi 25 WPM.
  * Backspace: ALLOWED.
  *
- * Matching High Court & TypingMitra standard rules:
+ * Matching High Court standard rules:
  * - Full Errors (1.0): Omission, substitution, spelling mistakes, additions, incomplete words.
  * - Half Errors (0.5): Spacing, capitalization, punctuation, transposition.
  * - Total Errors: Full Errors + (Half Errors / 2).

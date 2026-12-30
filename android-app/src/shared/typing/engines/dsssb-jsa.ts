@@ -5,7 +5,7 @@
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * Backspace: ENABLED.
  *
- * Matching TypingMitra DSSSB JSA rules:
+ * Matching official DSSSB JSA rules:
  * - All errors (additions, omissions, spelling/substitutions, capitalization, spacing, punctuation)
  *   are counted as 1 full error each.
  * - Prefix-only comparison (unreached tail of passage is not counted as omission).
