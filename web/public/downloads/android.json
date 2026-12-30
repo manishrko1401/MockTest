@@ -1,11 +1,11 @@
 {
-  "version": "2.2.8",
-  "versionCode": 119,
-  "releasedAt": "2026-12-13",
-  "key": "apps/android/MockTestHub_2.2.8.apk",
-  "file": "MockTestHub_2.2.8.apk",
-  "size": 45091342,
+  "version": "2.2.9",
+  "versionCode": 120,
+  "releasedAt": "2026-12-30",
+  "key": "apps/android/MockTestHub_2.2.9.apk",
+  "file": "MockTestHub_2.2.9.apk",
+  "size": 45091578,
   "minAndroid": "7.0",
-  "notes": "New My exams list: select a whole category or single exams\nCleaner exam pop-up",
+  "notes": "Updated typing test names and descriptions\nSmall fixes",
   "minVersionCode": 0
 }
