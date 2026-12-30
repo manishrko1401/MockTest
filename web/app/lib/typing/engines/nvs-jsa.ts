@@ -1,5 +1,5 @@
 /**
- * NVS JSA TYPING
+ * NVS JSA Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * Backspace: ENABLED.
@@ -22,7 +22,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'nvs-jsa',
   slug: 'nvs-jsa-typing',
-  name: 'NVS JSA TYPING',
+  name: 'NVS JSA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

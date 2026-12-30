@@ -1,5 +1,5 @@
 /**
- * KVS JSA TYPING
+ * KVS JSA Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * Backspace: allowed. Retyping: allowed.
@@ -22,7 +22,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'kvs-jsa',
   slug: 'kvs-jsa-typing',
-  name: 'KVS JSA TYPING',
+  name: 'KVS JSA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

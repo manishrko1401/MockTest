@@ -14,7 +14,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'chandigarh-admin-clerk',
   slug: 'chandigarh-administration-clerk-typing',
-  name: 'Chandigarh Administration Clerk Typing',
+  name: 'Chandigarh Administration Clerk Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   backspaceAllowed: true,

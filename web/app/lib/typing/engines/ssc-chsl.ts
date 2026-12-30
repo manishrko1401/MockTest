@@ -22,7 +22,7 @@ import { analyse, finalize } from '../core';
 export const config: CategoryConfig = {
   key: 'ssc-chsl',
   slug: 'ssc-chsl-typing',
-  name: 'SSC CHSL TYPING',
+  name: 'SSC CHSL Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

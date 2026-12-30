@@ -1,5 +1,5 @@
 /**
- * Jharkhand High Court Typing
+ * Jharkhand High Court Typing Test
  * Net-speed qualifying test. English 30 WPM / Hindi 25 WPM in 10 minutes.
  * Net speed evaluation.
  *
@@ -12,7 +12,7 @@ import { makeStandardEngine } from './_standard';
 export const config: CategoryConfig = {
   key: 'jharkhand-hc',
   slug: 'jharkhand-high-court-typing',
-  name: 'Jharkhand High Court Typing',
+  name: 'Jharkhand High Court Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

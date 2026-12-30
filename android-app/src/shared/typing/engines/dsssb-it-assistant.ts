@@ -1,6 +1,6 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * DSSSB Computer Lab (IT Assistant) Typing
+ * DSSSB IT Assistant (Computer Lab) Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 26.67 WPM / Hindi 26.67 WPM.
  * Backspace: ENABLED.
@@ -25,7 +25,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'dsssb-it-assistant',
   slug: 'dsssb-computer-lab-it-assistant-typing',
-  name: 'DSSSB Computer Lab (IT Assistant) Typing',
+  name: 'DSSSB IT Assistant (Computer Lab) Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 26.67, hi: 26.67 },
   backspaceAllowed: true,

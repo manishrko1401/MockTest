@@ -18,7 +18,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'delhi-police-hcm',
   slug: 'delhi-police-hcm-typing',
-  name: 'Delhi Police HCM Typing',
+  name: 'Delhi Police HCM Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

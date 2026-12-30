@@ -16,7 +16,7 @@ import { analyse, finalize, permissiblePenalty } from '../core';
 export const config: CategoryConfig = {
   key: 'supreme-court-jca',
   slug: 'supreme-court-junior-court-assistant-jca-typing',
-  name: 'Supreme Court Junior Court Assistant (JCA) Typing',
+  name: 'Supreme Court JCA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   maxErrorPercent: { ur: 3 },

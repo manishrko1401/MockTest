@@ -16,7 +16,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'allahabad-hc',
   slug: 'allahabad-highcourt-ro-aro-typing',
-  name: 'Allahabad Highcourt RO / ARO Typing',
+  name: 'Allahabad High Court RO / ARO Typing Test',
   durationMinutes: 20,
   qualifyingSpeed: { en: 25, hi: 25 },
   backspaceAllowed: true,
@@ -38,7 +38,7 @@ export function evaluate(input: EngineInput): EngineResult {
     ? (input.typedText || '').trim().split(/\s+/).filter(Boolean).length
     : 0;
 
-  // All errors treated as full errors
+  // All errors treated as full errors per official rules
   const totalMistakes = errors.fullErrors + errors.halfErrors;
 
   // Correct words and marks

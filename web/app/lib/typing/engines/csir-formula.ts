@@ -1,5 +1,5 @@
 /**
- * CSIR EXAM New Rules (FORMULA)
+ * CSIR Typing Test (New Formula)
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * 5% Ignorable Errors on Total Words in Passage (Passage Keystrokes / 5).
@@ -14,7 +14,7 @@ import { analyse, finalize } from '../core';
 export const config: CategoryConfig = {
   key: 'csir-formula',
   slug: 'csir-exam-new-rules(formula)',
-  name: 'CSIR EXAM New Rules (FORMULA)',
+  name: 'CSIR Typing Test (New Formula)',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

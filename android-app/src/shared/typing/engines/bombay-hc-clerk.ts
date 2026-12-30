@@ -1,6 +1,6 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * Bombay High Court — Clerk Typing
+ * Bombay High Court Clerk Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · 400-word English passage · 40 WPM · Max 20 marks, min 10 to
  * qualify (paper-to-screen mode).
@@ -16,7 +16,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'bombay-hc-clerk',
   slug: 'bombay-high-court-clerk-typing',
-  name: 'Bombay High Court Clerk Typing',
+  name: 'Bombay High Court Clerk Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 40, hi: 30 },
   backspaceAllowed: true,
@@ -29,7 +29,7 @@ const MAX_MARKS = 20;
 const MIN_MARKS = 10;
 
 export function evaluate(input: EngineInput): EngineResult {
-  // The exam counts all errors as full errors (Additions, Omissions, Spelling, Spacing, Caps, Punctuation)
+  //Counts all errors as full errors (Additions, Omissions, Spelling, Spacing, Caps, Punctuation)
   const a = analyse(config, input, { countUnreachedAsOmission: true, allErrorsFull: true });
   const { core, errors, qualifyingSpeed } = a;
 

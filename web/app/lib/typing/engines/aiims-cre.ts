@@ -18,7 +18,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'aiims-cre',
   slug: 'aiims-cre-ldc-udc-deo-typing',
-  name: 'AIIMS CRE LDC UDC DEO Typing',
+  name: 'AIIMS CRE Typing Test (LDC / UDC / DEO)',
   durationMinutes: 15,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

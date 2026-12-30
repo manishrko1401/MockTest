@@ -4,7 +4,7 @@
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM · 5 keystrokes = 1 word.
  *
- * Matching official DHC JJA rules:
+ * Matching official DHC JJA:
  * - All errors count as Full Errors (1 error each).
  * - Prefix-only comparison: Unreached tail of passage is NOT counted as omission.
  * - Words Typed = Keystrokes Typed / 5.
@@ -27,7 +27,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'delhi-hc-jja',
   slug: 'delhi-high-court-dhc-jja-typing',
-  name: 'Delhi High Court (DHC) JJA Typing',
+  name: 'Delhi High Court JJA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   maxErrorPercent: { ur: 3 },

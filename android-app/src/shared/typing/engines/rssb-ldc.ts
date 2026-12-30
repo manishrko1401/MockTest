@@ -7,7 +7,7 @@
  *   Hindi   : 400-word passage · 0.0625 marks per correct word (max 25)
  *   Qualify : marks ≥ 9  (36%).
  *
- * RSSB LDC rules:
+ * Official RSSB LDC rules:
  * - Words Typed: Actual space-separated words typed in text (words count).
  * - Errors: Additions, substitutions/spelling, repetitions, incomplete words count as full error.
  * - Half errors = 0.
@@ -28,7 +28,7 @@ import { analyse, finalize, round2, tokenizeWords } from '../core';
 export const config: CategoryConfig = {
   key: 'rssb-ldc',
   slug: 'rssb-ldc-typing',
-  name: 'RSSB LDC Typing',
+  name: 'RSSB LDC Typing Test (Rajasthan)',
   durationMinutes: 10,
   qualifyingSpeed: { en: 28, hi: 25 },
   backspaceAllowed: true,

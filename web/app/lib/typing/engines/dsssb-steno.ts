@@ -1,5 +1,5 @@
 /**
- * DSSSB Stenographer Typing
+ * DSSSB Stenographer Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 40 WPM / Hindi 30 WPM.
  * Backspace: ENABLED.
@@ -24,7 +24,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'dsssb-steno',
   slug: 'dsssb-stenographer-typing',
-  name: 'DSSSB Stenographer Typing',
+  name: 'DSSSB Stenographer Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 40, hi: 30 },
   backspaceAllowed: true,

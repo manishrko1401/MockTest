@@ -10,7 +10,7 @@ export const config: CategoryConfig = {
   ...bombayConfig,
   key: 'bombay-hc-clerk-400',
   slug: 'bombay-high-court-clerk-typing-400-words',
-  name: 'Bombay High Court Clerk Typing 400 Words',
+  name: 'Bombay High Court Clerk Typing (400 Words)',
 };
 
 export function evaluate(input: EngineInput): EngineResult {

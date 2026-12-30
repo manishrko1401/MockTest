@@ -1,6 +1,6 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * EMRS JSA TYPING
+ * EMRS JSA Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * Backspace: ENABLED.
@@ -23,7 +23,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'emrs-jsa',
   slug: 'emrs-jsa-typing',
-  name: 'EMRS JSA TYPING',
+  name: 'EMRS JSA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

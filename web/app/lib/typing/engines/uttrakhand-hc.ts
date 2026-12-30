@@ -1,5 +1,5 @@
 /**
- * Uttrakhand High Court Typing
+ * Uttarakhand High Court Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 30 WPM / Hindi 25 WPM.
  * Backspace: ALLOWED.
@@ -23,7 +23,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'uttrakhand-hc',
   slug: 'uttrakhand-high-court-typing',
-  name: 'Uttrakhand High Court Typing',
+  name: 'Uttarakhand High Court Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

@@ -3,7 +3,7 @@
  * RRB NTPC Computer-Based Typing Skill Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 30 WPM · Hindi 25 WPM.
- * Repetition Allowed. Evaluated as per official rules:
+ * Repetition Allowed. Evaluated per official guidelines:
  *
  *   Words Typed        = Keystrokes / 5
  *   Total Errors       = Full Errors + Half Errors / 2
@@ -23,7 +23,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'rrb-ntpc',
   slug: 'rrb-ntpc-typing',
-  name: 'RRB NTPC TYPING',
+  name: 'RRB NTPC Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

@@ -19,7 +19,7 @@ import { analyse, finalize } from '../core';
 export const config: CategoryConfig = {
   key: 'ssc-cgl',
   slug: 'ssc-cgl-typing',
-  name: 'SSC CGL TYPING',
+  name: 'SSC CGL Typing Test (DEST)',
   durationMinutes: 15,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

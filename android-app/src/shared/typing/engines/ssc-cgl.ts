@@ -3,7 +3,7 @@
  * SSC CGL Typing Test
  * --------------------------------------------------------------------------
  * 15 minutes · ~2000 keystrokes.
- * Evaluated as per SSC guidelines:
+ * Evaluated matching official SSC guidelines:
  *   - Net Speed = (Words Typed − Total Errors) / Time(min)   [Words = KS / 5]
  *   - Error %   = Min(100, (Total Errors / (Total Keystrokes in Passage / 5) × 100))
  *   - Accuracy  = (Net WPM / Gross WPM) × 100
@@ -11,7 +11,7 @@
  *   - Qualification: Error % ≤ 7% (UR) or ≤ 10% (Others)
  *
  * Every un-typed passage word counts as omission (Full Error),
- * matching real SSC exam evaluation.
+ * matching real SSC exam evaluation guidelines.
  */
 
 import type { CategoryConfig, EngineInput, EngineResult, TypingEngine } from '../types';
@@ -20,7 +20,7 @@ import { analyse, finalize } from '../core';
 export const config: CategoryConfig = {
   key: 'ssc-cgl',
   slug: 'ssc-cgl-typing',
-  name: 'SSC CGL TYPING',
+  name: 'SSC CGL Typing Test (DEST)',
   durationMinutes: 15,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

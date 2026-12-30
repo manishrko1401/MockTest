@@ -15,7 +15,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'allahabad-hc',
   slug: 'allahabad-highcourt-ro-aro-typing',
-  name: 'Allahabad Highcourt RO / ARO Typing',
+  name: 'Allahabad High Court RO / ARO Typing Test',
   durationMinutes: 20,
   qualifyingSpeed: { en: 25, hi: 25 },
   backspaceAllowed: true,

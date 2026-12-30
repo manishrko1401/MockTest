@@ -11,7 +11,7 @@ export const config: CategoryConfig = {
   ...jaConfig,
   key: 'upsssc-ja-hindi',
   slug: 'upsssc-ja-hindi-typing',
-  name: 'UPSSSC JA Hindi Typing',
+  name: 'UPSSSC Junior Assistant Hindi Typing Test',
   language: 'hi',
   notes: '5-min Hindi section. 25 WPM, accuracy ≥ 85%.',
 };

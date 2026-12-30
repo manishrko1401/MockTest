@@ -186,7 +186,7 @@ export interface ExamCategoryConfig {
 export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   'ssc-chsl': {
     key: 'ssc-chsl',
-    name: 'SSC CHSL TYPING',
+    name: 'SSC CHSL Typing Test',
     slug: 'ssc-chsl-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi), Net Speed & Error % evaluation. UR/EWS <= 7%, Reserved <= 10%.',
     standardDurationMinutes: 10,
@@ -196,7 +196,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'ssc-cgl': {
     key: 'ssc-cgl',
-    name: 'SSC CGL Typing',
+    name: 'SSC CGL Typing Test (DEST)',
     slug: 'ssc-cgl-typing',
     description: '15 min DEST test, ~2000 keystrokes (~400 words), qualifying on Error %. UR <= 20%, OBC/EWS <= 25%, SC/ST <= 30%.',
     standardDurationMinutes: 15,
@@ -205,7 +205,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'ssc-cgl-previous': {
     key: 'ssc-cgl-previous',
-    name: 'SSC CGL Previous Year Typing',
+    name: 'SSC CGL Typing – Previous Year Papers',
     slug: 'ssc-cgl-previous-year-typing',
     description: '15 min DEST test, ~2000 keystrokes (~400 words), qualifying on Error %. UR <= 20%, OBC/EWS <= 25%, SC/ST <= 30%.',
     standardDurationMinutes: 15,
@@ -214,7 +214,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'rrb-ntpc': {
     key: 'rrb-ntpc',
-    name: 'RRB NTPC TYPING',
+    name: 'RRB NTPC Typing Test',
     slug: 'rrb-ntpc-typing',
     description: '10 min test, 30 WPM (En) / 25 WPM (Hi). 5% Permissible margin, excess mistakes penalized by 10 words. Retype allowed.',
     standardDurationMinutes: 10,
@@ -224,7 +224,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'dsssb-jsa': {
     key: 'dsssb-jsa',
-    name: 'DSSSB JSA TYPING',
+    name: 'DSSSB JSA / LDC Typing Test',
     slug: 'dsssb-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi), 10,500 KDPH / 9,000 KDPH. Net speed evaluated.',
     standardDurationMinutes: 10,
@@ -234,7 +234,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'kvs-jsa': {
     key: 'kvs-jsa',
-    name: 'KVS JSA TYPING',
+    name: 'KVS JSA Typing Test',
     slug: 'kvs-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Net WPM evaluation. Backspace and retyping allowed.',
     standardDurationMinutes: 10,
@@ -245,7 +245,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'emrs-jsa': {
     key: 'emrs-jsa',
-    name: 'EMRS JSA TYPING',
+    name: 'EMRS JSA Typing Test',
     slug: 'emrs-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Net speed & accuracy evaluated.',
     standardDurationMinutes: 10,
@@ -254,7 +254,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'nvs-jsa': {
     key: 'nvs-jsa',
-    name: 'NVS JSA TYPING',
+    name: 'NVS JSA Typing Test',
     slug: 'nvs-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Net speed & accuracy evaluated. Backspace and retyping allowed.',
     standardDurationMinutes: 10,
@@ -266,7 +266,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'csir-jsa': {
     key: 'csir-jsa',
-    name: 'CSIR JSA TYPING',
+    name: 'CSIR JSA Typing Test',
     slug: 'csir-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Kruti Dev for Hindi.',
     standardDurationMinutes: 10,
@@ -275,7 +275,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'csir-formula': {
     key: 'csir-formula',
-    name: 'CSIR EXAM New Rules(FORMULA)',
+    name: 'CSIR Typing Test (New Formula)',
     slug: 'csir-exam-new-rules(formula)',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Strict punctuation and spacing rules.',
     standardDurationMinutes: 10,
@@ -284,7 +284,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'cbse-jsa': {
     key: 'cbse-jsa',
-    name: 'CBSE JSA Typing',
+    name: 'CBSE JSA Typing Test',
     slug: 'cbse-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). 10,500 KDPH / 9,000 KDPH.',
     standardDurationMinutes: 10,
@@ -294,7 +294,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'cbse-superintendent': {
     key: 'cbse-superintendent',
-    name: 'CBSE Superintendent Typing',
+    name: 'CBSE Superintendent Typing Test',
     slug: 'cbse-superintendent-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). 10,500 KDPH / 9,000 KDPH.',
     standardDurationMinutes: 10,
@@ -304,7 +304,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'bsf-hcm': {
     key: 'bsf-hcm',
-    name: 'BSF HCM Typing',
+    name: 'BSF HCM Typing Test',
     slug: 'bsf-hcm-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). 5% error tolerance, 10-word penalty for each mistake beyond 5%.',
     standardDurationMinutes: 10,
@@ -314,7 +314,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'aiims-cre': {
     key: 'aiims-cre',
-    name: 'AIIMS CRE LDC UDC DEO Typing',
+    name: 'AIIMS CRE Typing Test (LDC / UDC / DEO)',
     slug: 'aiims-cre-ldc-udc-deo-typing',
     description: '15 min test, 35 WPM (En) / 30 WPM (Hi). Official CRE-5 Penalty: 50 strokes per mistake, Divisor 75 (5x15), Accuracy = (Net/Gross)*100.',
     standardDurationMinutes: 15,
@@ -324,7 +324,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'upsssc-ja': {
     key: 'upsssc-ja',
-    name: 'UPSSSC Junior Assistant Typing',
+    name: 'UPSSSC Junior Assistant Typing Test',
     slug: 'upsssc-junior-assistant-typing',
     description: '5 min English (30 WPM) + 5 min Hindi (25 WPM). Strict 5% error penalty system, 85% min accuracy.',
     standardDurationMinutes: 5,
@@ -333,7 +333,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'upsssc-ja-hindi': {
     key: 'upsssc-ja-hindi',
-    name: 'UPSSSC JA Hindi Typing',
+    name: 'UPSSSC Junior Assistant Hindi Typing Test',
     slug: 'upsssc-ja-hindi-typing',
     description: '5 min Hindi (25 WPM). Mangal Inscript / Kruti Dev 010. Strict 5% error penalty system.',
     standardDurationMinutes: 5,
@@ -342,7 +342,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'delhi-police-hcm': {
     key: 'delhi-police-hcm',
-    name: 'Delhi Police HCM Typing',
+    name: 'Delhi Police HCM Typing Test',
     slug: 'delhi-police-hcm-typing',
     description: '10 min test (400 words En / 350 words Hi). 1 WPM deducted per mistake. Max 25 Marks scored from speed scale (30 WPM = 10 marks, >50 WPM = 25 marks).',
     standardDurationMinutes: 10,
@@ -351,7 +351,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'delhi-police-awo-tpo': {
     key: 'delhi-police-awo-tpo',
-    name: 'Delhi Police AWO TPO Typing',
+    name: 'Delhi Police AWO / TPO Typing Test',
     slug: 'delhi-police-awo-tpo-typing',
     description: '15 min test, 1,000 key depressions target (4,000 KDPH / ~13-15 WPM), min 85% accuracy.',
     standardDurationMinutes: 15,
@@ -361,7 +361,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'dda-jsa': {
     key: 'dda-jsa',
-    name: 'DDA JSA Typing',
+    name: 'DDA JSA Typing Test',
     slug: 'dda-jsa-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Net WPM qualifying evaluation.',
     standardDurationMinutes: 10,
@@ -370,7 +370,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'dda-steno': {
     key: 'dda-steno',
-    name: 'DDA Stenographer Typing',
+    name: 'DDA Stenographer Typing Test',
     slug: 'dda-stenographer-typing',
     description: '10 min test, 40 WPM (En) / 35 WPM (Hi). Net WPM qualifying evaluation.',
     standardDurationMinutes: 10,
@@ -379,7 +379,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'ccras-ldc-udc': {
     key: 'ccras-ldc-udc',
-    name: 'CCRAS LDC UDC Typing',
+    name: 'CCRAS LDC / UDC Typing Test',
     slug: 'ccras-ldc-udc-typing',
     description: '10 min test, 35 WPM (En) / 30 WPM (Hi). Net WPM qualifying evaluation.',
     standardDurationMinutes: 10,
@@ -388,7 +388,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'rssb-ldc': {
     key: 'rssb-ldc',
-    name: 'RSSB LDC Typing',
+    name: 'RSSB LDC Typing Test (Rajasthan)',
     slug: 'rssb-ldc-typing',
     description: '10 min test, 25 Marks per section. English: 500 words @ 0.05 marks/correct word. Hindi: 400 words @ 0.0625 marks/correct word. Min 9.0 marks (36%) to qualify.',
     standardDurationMinutes: 10,
@@ -397,7 +397,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'up-police-co': {
     key: 'up-police-co',
-    name: 'UP Police Computer Operator Typing',
+    name: 'UP Police Computer Operator Typing Test',
     slug: 'up-police-computer-operator-typing',
     description: '15 min test, 30 WPM (En) / 25 WPM (Hi), minimum 85.00% accuracy strictly mandatory to qualify.',
     standardDurationMinutes: 15,
@@ -406,7 +406,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'dsssb-it-assistant': {
     key: 'dsssb-it-assistant',
-    name: 'DSSSB Computer Lab ( IT Assistant) Typing',
+    name: 'DSSSB IT Assistant (Computer Lab) Typing Test',
     slug: 'dsssb-computer-lab-it-assistant-typing',
     description: '10 min test, 26.67 WPM required.',
     standardDurationMinutes: 10,
@@ -415,7 +415,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'dsssb-steno': {
     key: 'dsssb-steno',
-    name: 'DSSSB Stenographer Typing',
+    name: 'DSSSB Stenographer Typing Test',
     slug: 'dsssb-stenographer-typing',
     description: '10 min test, 40 WPM (En) / 30 WPM (Hi).',
     standardDurationMinutes: 10,
@@ -424,7 +424,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'quick-brown-fox': {
     key: 'quick-brown-fox',
-    name: 'Quick Brown Fox',
+    name: 'Quick Brown Fox Typing Practice',
     slug: 'quick-brown-fox',
     description: 'Touch typing practice on pangrams, home-row accuracy and speed.',
     standardDurationMinutes: 5,
@@ -433,7 +433,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'supreme-court-jca': {
     key: 'supreme-court-jca',
-    name: 'Supreme Court Junior Court Assistant (JCA) Typing',
+    name: 'Supreme Court JCA Typing Test',
     slug: 'supreme-court-junior-court-assistant-jca-typing',
     description: '10 min test, 35 WPM in English. Max 3.0% permissible mistakes allowed.',
     standardDurationMinutes: 10,
@@ -442,7 +442,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'mp-cpct': {
     key: 'mp-cpct',
-    name: 'MP CPCT Typing',
+    name: 'MP CPCT Typing Test',
     slug: 'mp-cpct-typing',
     description: '15 min test, 30 NWPM (En) / 20 NWPM (Hi). Scaled Score % from 50% to 100% based on NWPM.',
     standardDurationMinutes: 15,
@@ -451,7 +451,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'allahabad-hc': {
     key: 'allahabad-hc',
-    name: 'Allahabad Highcourt RO / ARO Typing',
+    name: 'Allahabad High Court RO / ARO Typing Test',
     slug: 'allahabad-highcourt-ro-aro-typing',
     description: '500 words passage, 25 WPM. Max 50 Marks, 0.1 mark deducted per mistake, min 25.0 Marks (50%) to qualify.',
     standardDurationMinutes: 15,
@@ -460,7 +460,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'uttrakhand-hc': {
     key: 'uttrakhand-hc',
-    name: 'Uttrakhand High Court Typing',
+    name: 'Uttarakhand High Court Typing Test',
     slug: 'uttrakhand-high-court-typing',
     description: '10 min test, 30 WPM (En) / 25 WPM (Hi). Net WPM qualifying evaluation.',
     standardDurationMinutes: 10,
@@ -469,7 +469,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'jharkhand-hc': {
     key: 'jharkhand-hc',
-    name: 'Jharkhand High Court Typing',
+    name: 'Jharkhand High Court Typing Test',
     slug: 'jharkhand-high-court-typing',
     description: '10 min test, 30 WPM. Net WPM qualifying evaluation.',
     standardDurationMinutes: 10,
@@ -478,7 +478,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'delhi-hc-jja': {
     key: 'delhi-hc-jja',
-    name: 'Delhi High Court (DHC) JJA Typing',
+    name: 'Delhi High Court JJA Typing Test',
     slug: 'delhi-high-court-dhc-jja-typing',
     description: '10 min test, 35 WPM. 3% permissible mistakes with exact 0.5 (0.01-0.49) / 1.0 (0.51-0.99) rounding rule.',
     standardDurationMinutes: 10,
@@ -487,7 +487,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'bombay-hc-clerk': {
     key: 'bombay-hc-clerk',
-    name: 'Bombay High Court Clerk Typing',
+    name: 'Bombay High Court Clerk Typing Test',
     slug: 'bombay-high-court-clerk-typing',
     description: '10 min test, 400 words passage, 40 WPM. Max 20 Marks, min 10.0 Marks to qualify.',
     standardDurationMinutes: 10,
@@ -496,7 +496,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'bombay-hc-clerk-400': {
     key: 'bombay-hc-clerk-400',
-    name: 'Bombay High Court Clerk Typing 400 Words',
+    name: 'Bombay High Court Clerk Typing (400 Words)',
     slug: 'bombay-high-court-clerk-typing-400-words',
     description: '10 min test, 400 words passage, 40 WPM. Max 20 Marks, min 10.0 Marks to qualify.',
     standardDurationMinutes: 10,
@@ -505,7 +505,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'chandigarh-admin-clerk': {
     key: 'chandigarh-admin-clerk',
-    name: 'Chandigarh Administration Clerk Typing',
+    name: 'Chandigarh Administration Clerk Typing Test',
     slug: 'chandigarh-administration-clerk-typing',
     description: '10 min test, 35 WPM. All errors counted as full errors.',
     standardDurationMinutes: 10,
@@ -514,7 +514,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'rajasthan-rvunl': {
     key: 'rajasthan-rvunl',
-    name: 'Rajasthan RVUNL Junior Assistant Typing',
+    name: 'RVUNL Junior Assistant Typing Test (Rajasthan)',
     slug: 'rajasthan-rvunl-junior-assistant-typing',
     description: '10 min test, 20 WPM in Hindi (Devanagari) and English.',
     standardDurationMinutes: 10,
@@ -523,7 +523,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'punjab-haryana-hc': {
     key: 'punjab-haryana-hc',
-    name: 'Punjab Haryana High Court Typing',
+    name: 'Punjab & Haryana High Court Typing Test',
     slug: 'punjab-haryana-high-court-typing',
     description: '10 min test, 30 WPM qualifying speed.',
     standardDurationMinutes: 10,
@@ -532,7 +532,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'spmcil': {
     key: 'spmcil',
-    name: 'SPMCIL Typing',
+    name: 'SPMCIL Typing Test',
     slug: 'spmcil-typing',
     description: '10 min test, 40 WPM (En) / 30 WPM (Hi). Permissible margin: 5% for UR, 7% for Reserved. 10x penalty for excess.',
     standardDurationMinutes: 10,
@@ -541,7 +541,7 @@ export const EXAM_CATEGORIES: Record<ExamCategoryKey, ExamCategoryConfig> = {
   },
   'ssb-hcm': {
     key: 'ssb-hcm',
-    name: 'SSB HCM Typing',
+    name: 'SSB HCM Typing Test',
     slug: 'ssb-hcm-typing',
     description: '10 min test, 35 WPM (1,750 key depressions) En / 30 WPM (1,500 key depressions) Hi.',
     standardDurationMinutes: 10,
@@ -611,7 +611,7 @@ export function detectExamCategory(
   if (s.includes('punjab') || s.includes('haryana')) return EXAM_CATEGORIES['punjab-haryana-hc'];
   if (s.includes('rvunl') || s.includes('vidyut')) return EXAM_CATEGORIES['rajasthan-rvunl'];
   if (s.includes('ssb')) return EXAM_CATEGORIES['ssb-hcm'];
-  if (s.includes('uttrakhand')) return EXAM_CATEGORIES['uttrakhand-hc'];
+  if (s.includes('uttrakhand') || s.includes('uttarakhand')) return EXAM_CATEGORIES['uttrakhand-hc'];
   if (s.includes('jharkhand')) return EXAM_CATEGORIES['jharkhand-hc'];
   if (s.includes('fox') || s.includes('quick brown')) return EXAM_CATEGORIES['quick-brown-fox'];
 

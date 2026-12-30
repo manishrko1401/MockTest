@@ -1,6 +1,6 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * Quick Brown Fox
+ * Quick Brown Fox Typing Practice
  * Net-speed qualifying test. English 30 WPM / Hindi 25 WPM in 5 minutes.
  * Touch-typing practice on pangrams.
  *
@@ -13,7 +13,7 @@ import { makeStandardEngine } from './_standard';
 export const config: CategoryConfig = {
   key: 'quick-brown-fox',
   slug: 'quick-brown-fox',
-  name: 'Quick Brown Fox',
+  name: 'Quick Brown Fox Typing Practice',
   durationMinutes: 5,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

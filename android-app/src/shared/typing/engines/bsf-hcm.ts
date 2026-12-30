@@ -14,7 +14,7 @@ import { analyse, finalize, permissiblePenalty } from '../core';
 export const config: CategoryConfig = {
   key: 'bsf-hcm',
   slug: 'bsf-hcm-typing',
-  name: 'BSF HCM Typing',
+  name: 'BSF HCM Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

@@ -22,7 +22,7 @@ import { analyse, finalize, round2, tokenizeWords } from '../core';
 export const config: CategoryConfig = {
   key: 'up-police-co',
   slug: 'up-police-computer-operator-typing',
-  name: 'UP Police Computer Operator Typing',
+  name: 'UP Police Computer Operator Typing Test',
   durationMinutes: 15,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

@@ -22,7 +22,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'rrb-ntpc',
   slug: 'rrb-ntpc-typing',
-  name: 'RRB NTPC TYPING',
+  name: 'RRB NTPC Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

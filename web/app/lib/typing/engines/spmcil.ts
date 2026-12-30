@@ -19,7 +19,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'spmcil',
   slug: 'spmcil-typing',
-  name: 'SPMCIL Typing',
+  name: 'SPMCIL Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 40, hi: 30 },
   backspaceAllowed: true,

@@ -25,7 +25,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'dda-jsa',
   slug: 'dda-jsa-typing',
-  name: 'DDA JSA Typing',
+  name: 'DDA JSA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   backspaceAllowed: true,

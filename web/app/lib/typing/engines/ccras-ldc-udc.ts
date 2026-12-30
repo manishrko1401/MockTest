@@ -25,7 +25,7 @@ import { analyse, finalize, permissiblePenalty, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'ccras-ldc-udc',
   slug: 'ccras-ldc-udc-typing',
-  name: 'CCRAS LDC UDC Typing',
+  name: 'CCRAS LDC / UDC Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   backspaceAllowed: true,

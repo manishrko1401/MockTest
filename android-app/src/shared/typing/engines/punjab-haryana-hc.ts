@@ -1,6 +1,6 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * Punjab & Haryana High Court Typing
+ * Punjab & Haryana High Court Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 30 WPM / Hindi 25 WPM.
  * Strictly qualifying in nature (SSSC software standard).
@@ -21,7 +21,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'punjab-haryana-hc',
   slug: 'punjab-haryana-high-court-typing',
-  name: 'Punjab Haryana High Court Typing',
+  name: 'Punjab & Haryana High Court Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

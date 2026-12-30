@@ -43,7 +43,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'mp-cpct',
   slug: 'mp-cpct-typing',
-  name: 'MP CPCT Typing',
+  name: 'MP CPCT Typing Test',
   durationMinutes: 15,
   qualifyingSpeed: { en: 30, hi: 20 },
   backspaceAllowed: true,

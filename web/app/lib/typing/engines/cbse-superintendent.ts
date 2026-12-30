@@ -1,5 +1,5 @@
 /**
- * CBSE Superintendent Typing
+ * CBSE Superintendent Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * 10,500 KDPH (English) / 9,000 KDPH (Hindi).
@@ -12,7 +12,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'cbse-superintendent',
   slug: 'cbse-superintendent-typing',
-  name: 'CBSE Superintendent Typing',
+  name: 'CBSE Superintendent Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

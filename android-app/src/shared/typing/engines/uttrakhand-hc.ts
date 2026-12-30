@@ -1,11 +1,11 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * Uttrakhand High Court Typing
+ * Uttarakhand High Court Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 30 WPM / Hindi 25 WPM.
  * Backspace: ALLOWED.
  *
- * Matching High Court standard rules:
+ * Matching official High Court standard rules:
  * - Full Errors (1.0): Omission, substitution, spelling mistakes, additions, incomplete words.
  * - Half Errors (0.5): Spacing, capitalization, punctuation, transposition.
  * - Total Errors: Full Errors + (Half Errors / 2).
@@ -24,7 +24,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'uttrakhand-hc',
   slug: 'uttrakhand-high-court-typing',
-  name: 'Uttrakhand High Court Typing',
+  name: 'Uttarakhand High Court Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,

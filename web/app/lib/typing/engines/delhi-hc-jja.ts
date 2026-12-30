@@ -26,7 +26,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'delhi-hc-jja',
   slug: 'delhi-high-court-dhc-jja-typing',
-  name: 'Delhi High Court (DHC) JJA Typing',
+  name: 'Delhi High Court JJA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   maxErrorPercent: { ur: 3 },

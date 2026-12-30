@@ -20,7 +20,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'spmcil',
   slug: 'spmcil-typing',
-  name: 'SPMCIL Typing',
+  name: 'SPMCIL Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 40, hi: 30 },
   backspaceAllowed: true,
@@ -35,7 +35,7 @@ export function evaluate(input: EngineInput): EngineResult {
   const cat = (input.userCategoryChoice || 'UR').toUpperCase();
   const marginPct = cat === 'UR' || cat === 'EWS' ? 0.05 : 0.07;
 
-  // Direct deduction formula used for SPMCIL
+  // Direct deduction formula
   const permissible = round2(core.wordsTyped * marginPct);
   const actualError = round2(Math.max(0, errors.totalErrors - permissible));
   const netWords = round2(Math.max(0, core.wordsTyped - actualError));

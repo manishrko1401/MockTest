@@ -13,7 +13,7 @@ import { analyse, finalize } from '../core';
 export const config: CategoryConfig = {
   key: 'delhi-police-awo-tpo',
   slug: 'delhi-police-awo-tpo-typing',
-  name: 'Delhi Police AWO TPO Typing',
+  name: 'Delhi Police AWO / TPO Typing Test',
   durationMinutes: 15,
   qualifyingSpeed: { en: 15, hi: 15 },
   kdphTarget: { en: 4000, hi: 4000 },

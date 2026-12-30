@@ -27,7 +27,7 @@ import { analyse, finalize, round2, tokenizeWords } from '../core';
 export const config: CategoryConfig = {
   key: 'rssb-ldc',
   slug: 'rssb-ldc-typing',
-  name: 'RSSB LDC Typing',
+  name: 'RSSB LDC Typing Test (Rajasthan)',
   durationMinutes: 10,
   qualifyingSpeed: { en: 28, hi: 25 },
   backspaceAllowed: true,

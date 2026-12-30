@@ -24,7 +24,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'dda-steno',
   slug: 'dda-stenographer-typing',
-  name: 'DDA Stenographer Typing',
+  name: 'DDA Stenographer Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 40, hi: 35 },
   backspaceAllowed: true,

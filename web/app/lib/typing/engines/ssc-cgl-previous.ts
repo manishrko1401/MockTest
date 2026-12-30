@@ -9,7 +9,7 @@ export const config: CategoryConfig = {
   ...cglConfig,
   key: 'ssc-cgl-previous',
   slug: 'ssc-cgl-previous-year-typing',
-  name: 'SSC CGL Previous Year Typing',
+  name: 'SSC CGL Typing – Previous Year Papers',
 };
 
 export function evaluate(input: EngineInput): EngineResult {

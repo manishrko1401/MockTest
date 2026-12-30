@@ -1,6 +1,6 @@
 // AUTO-COPIED from the website by scripts/sync-shared.mjs. Edit the website file, then run npm run sync-shared.
 /**
- * CSIR JSA TYPING
+ * CSIR JSA Typing Test
  * --------------------------------------------------------------------------
  * 10 minutes · English 35 WPM / Hindi 30 WPM.
  * Backspace: ENABLED.
@@ -25,7 +25,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'csir-jsa',
   slug: 'csir-jsa-typing',
-  name: 'CSIR JSA TYPING',
+  name: 'CSIR JSA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

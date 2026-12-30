@@ -24,7 +24,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'cbse-jsa',
   slug: 'cbse-jsa-typing',
-  name: 'CBSE JSA Typing',
+  name: 'CBSE JSA Typing Test',
   durationMinutes: 10,
   qualifyingSpeed: { en: 35, hi: 30 },
   kdphTarget: { en: 10500, hi: 9000 },

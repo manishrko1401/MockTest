@@ -19,7 +19,7 @@ import { analyse, finalize, round2 } from '../core';
 export const config: CategoryConfig = {
   key: 'upsssc-ja',
   slug: 'upsssc-junior-assistant-typing',
-  name: 'UPSSSC Junior Assistant Typing',
+  name: 'UPSSSC Junior Assistant Typing Test',
   durationMinutes: 5,
   qualifyingSpeed: { en: 30, hi: 25 },
   backspaceAllowed: true,
